@@ -10,13 +10,16 @@ Patch release 0.1.2 (documentation corrections and one bug fix; no new modelling
 
 ## Test environments
 
-* local: R 4.5.x (macOS aarch64)
-* win-builder: R-devel
-* GitHub Actions: ubuntu-latest (release), windows-latest (release), macOS-latest (release)
+* local: macOS, R 4.5.x
+* win-builder: R-devel (2026-11-17 r90926 ucrt)
+* GitHub Actions: ubuntu-latest, windows-latest, macOS-latest (R release)
 
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note
+
+* "Possibly misspelled words in DESCRIPTION: Cao" - this is the surname of
+  Kim-Anh Le Cao, author of the cited mixOmics papers, and is spelled correctly.
 
 ## Reverse dependencies
 
