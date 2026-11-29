@@ -2,30 +2,44 @@
 % Please edit documentation in R/scca_core.R
 \name{omic_scca}
 \alias{omic_scca}
-\title{Perform Sparse Canonical Correlation Analysis (sCCA)}
+\title{Fit a Sparse Canonical Model (Sparse PLS, Canonical Mode)}
 \usage{
 omic_scca(X, Y, n_components = 2, penalty_X = 0.9, penalty_Y = 0.9)
 }
 \arguments{
-\item{X}{Normalized RNA-seq matrix (Samples x Features).}
+\item{X}{Normalised matrix for the first omics layer (samples x features),
+e.g. log-transformed normalised RNA-seq counts.}
 
-\item{Y}{Normalized Metabolomics matrix (Samples x Features).}
+\item{Y}{Normalised matrix for the second omics layer (samples x features),
+e.g. log-transformed normalised metabolite intensities.}
 
 \item{n_components}{Number of components.}
 
-\item{penalty_X}{Sparsity for X (0 to 1, where 1 is most sparse).}
+\item{penalty_X}{Proportion of X variables set to zero on each component (0 to 1; larger is sparser).}
 
-\item{penalty_Y}{Sparsity for Y (0 to 1, where 1 is most sparse).}
+\item{penalty_Y}{Proportion of Y variables set to zero on each component (0 to 1; larger is sparser).}
 }
 \value{
 An object of class \code{"OmicNetR_sCCA"} (a named list) with:
 \itemize{
-  \item \code{canonical_correlations}: numeric vector of per-component correlations/variance explained from the fitted model.
+  \item \code{canonical_correlations}: numeric vector, Pearson correlation between the X and Y latent variables (sample scores) of each component.
+  \item \code{explained_variance}: list, proportion of variance of each block explained by each component, as returned by \code{spls()}.
+  \item \code{keep}: list with the number of X and Y variables kept per component.
   \item \code{loadings}: list with matrices \code{X} and \code{Y} (feature weights) for each component.
   \item \code{variates}: list with matrices \code{X} and \code{Y} (sample scores) for each component.
   \item \code{penalties}: list with \code{penalty_X} and \code{penalty_Y} used to set sparsity.
 }
 }
 \description{
-Fits a sparse PLS model in canonical mode to identify shared variation.
+Fits sparse partial least squares in canonical mode with
+  \code{mixOmics::spls(mode = "canonical")}. This is a sparse canonical
+  correlation-type method: each component maximises the covariance between a
+  sparse linear combination of the columns of \code{X} and a sparse linear
+  combination of the columns of \code{Y} (equivalently, canonical correlation
+  with the within-block covariance matrices replaced by the identity).
+  Variables are centred and scaled to unit variance inside \code{spls()}
+  (\code{scale = TRUE}). The penalties are converted to the number of variables
+  kept per component: \code{keepX = max(round(ncol(X) * (1 - penalty_X)), 1)}
+  and \code{keepY = max(round(ncol(Y) * (1 - penalty_Y)), 1)}; the same values
+  are used for every component. Requires the Bioconductor package 'mixOmics'.
 }

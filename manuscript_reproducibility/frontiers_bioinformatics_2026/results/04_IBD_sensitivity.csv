@@ -1,0 +1,4 @@
+"prevalence","pseudocount","genera","comp1_cor","KW_p_groups","genera_shared_with_main","val_refit_component","val_refit_loading_cor","val_refit_genera_shared","val_refit_metabolites_shared"
+0.25,1e-06,337,0.883,5.6e-12,25,1,0.55,18,14
+0.5,1e-06,335,0.883,4.5e-12,25,1,0.55,18,14
+0.25,5.1e-08,337,0.887,3e-12,18,2,0.04,0,0

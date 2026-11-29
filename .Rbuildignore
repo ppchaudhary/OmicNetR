@@ -14,3 +14,7 @@
 ^.*\.tar\.gz$
 ^LICENSE\.md$
 ^CRAN-SUBMISSION$
+^manuscript_reproducibility$
+^cran-comments\.md$
+^\.zenodo\.json$
+^CITATION\.cff$

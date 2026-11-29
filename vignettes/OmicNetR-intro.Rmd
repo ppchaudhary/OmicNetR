@@ -20,13 +20,14 @@ set.seed(123)
 ## Overview
 
 **OmicNetR** provides a minimal, reproducible workflow for integrating two omics layers
-(e.g., gene expression and metabolomics) using sparse canonical correlation analysis (sCCA).
+(e.g., gene expression and metabolomics) using sparse PLS in canonical mode fitted with
+`mixOmics::spls()`, a sparse canonical correlation-type method that maximises covariance.
 
 This vignette demonstrates:
 
 1. generating (or loading) two omics matrices,
 2. aligning samples,
-3. fitting sCCA,
+3. fitting the sparse canonical model,
 4. creating a bipartite network,
 5. plotting key visual summaries.
 

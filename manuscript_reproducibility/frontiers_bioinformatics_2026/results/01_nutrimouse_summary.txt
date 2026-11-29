@@ -1,0 +1,53 @@
+Input checks
+  samples = 40; genes = 120; lipids = 21
+  gene value range = -1.89 to 1.78 (log scale); per-sample median range = -1.05 to -0.83
+  lipid row sums: 99.97 to 100.02 (compositional percentages)
+
+Model: omic_scca(n_components = 2, penalty_X = 0.75, penalty_Y = 0.50)
+  selected on comp 1: 30 genes, 10 lipids
+  latent-variable correlation: comp1 = 0.848, comp2 = 0.811
+
+Permutation test (1000 permutations of Y rows): null comp1 correlation median = 0.525, 95th pct = 0.642, max = 0.752; observed = 0.848; p = 0.0010
+
+scca_to_network(comp_select = 1, weight_threshold = 0.05): 85 edges (30 genes x 10 lipids possible = 300)
+  positive = 41, negative = 44
+
+Subsampling stability (500 x 80% subsamples):
+
+       unstable (<0.5) intermediate (0.5-0.8)         stable (>=0.8) 
+                    24                     47                     14 
+  reference component 1 re-emerged as component 2 in 30.8% of subsamples; median |loading correlation| with reference = 0.87
+
+Pairwise Pearson + BH: 212 of 2520 gene-lipid pairs at FDR < 0.05
+  network edges also FDR < 0.05 pairwise: 56 of 85
+  network edges with |r| < 0.3: 4
+  sign of loading product agrees with sign of pairwise r: 85 of 85
+  FDR-significant pairs NOT in the network: 156 (involving 52 genes and 19 lipids)
+  Spearman correlation between |loading product| and |r| over network edges: 0.62
+  correlation between pairwise r and loading product over all 300 selected-feature pairs: 0.82
+
+Group association of comp-1 scores (for orientation only):
+   wt  ppar 
+ 1.95 -1.95 
+  coc  fish   lin   ref   sun 
+-2.36  1.57  0.43  0.25  0.10 
+  coc  fish   lin   ref   sun 
+-3.12  0.33  0.32  0.51  1.96 
+
+Top 15 edges:
+    Gene Metabolite Weight_Product Selection_Frequency          r          FDR
+   SR.BI   C16.1n.9      0.1920299               0.834  0.6506032 0.0005544373
+   SR.BI      C18.0     -0.1881497               0.792 -0.6470392 0.0005790041
+  GSTpi2   C16.1n.9     -0.1783454               0.848 -0.5824096 0.0030761450
+  SPI1.1   C16.1n.9     -0.1768831               0.780 -0.6409392 0.0007033553
+  GSTpi2      C18.0      0.1747416               0.800  0.5530296 0.0065955815
+  SPI1.1      C18.0      0.1733089               0.744  0.6642811 0.0004139732
+ CYP3A11   C16.1n.9     -0.1708180               0.722 -0.6163891 0.0014781157
+ CYP3A11      C18.0      0.1673664               0.698  0.5859775 0.0028999196
+    Ntcp   C16.1n.9      0.1598160               0.752  0.5652460 0.0049212308
+    Ntcp      C18.0     -0.1565867               0.720 -0.6306338 0.0010161199
+     FAT   C16.1n.9      0.1521079               0.812  0.6109318 0.0017380889
+     FAT      C18.0     -0.1490343               0.756 -0.5368625 0.0093177871
+   SR.BI   C18.1n.9      0.1424761               0.860  0.5858618 0.0028999196
+   PMDCI   C16.1n.9     -0.1383969               0.566 -0.6012142 0.0021840212
+   PMDCI      C18.0      0.1356004               0.558  0.6785231 0.0002514527

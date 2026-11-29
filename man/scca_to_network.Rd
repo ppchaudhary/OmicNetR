@@ -2,7 +2,7 @@
 % Please edit documentation in R/scca_core.R
 \name{scca_to_network}
 \alias{scca_to_network}
-\title{Convert sCCA Loadings to Network Edges}
+\title{Convert Component Loadings to Network Edges}
 \usage{
 scca_to_network(scca_model, comp_select = 1, weight_threshold = 0.05)
 }
@@ -23,5 +23,9 @@ A \code{data.frame} of edges with one row per gene-metabolite pair passing the t
 }
 }
 \description{
-Generates an edge list for network plotting from sCCA loadings.
+Generates a bipartite edge list from the loadings of one component.
+  For every pair of an X variable and a Y variable with non-zero loadings on the
+  selected component, the edge weight is the product of their two loadings.
+  Edge weights describe joint contribution to that component; they are not
+  pairwise correlations and do not imply direct molecular interactions.
 }

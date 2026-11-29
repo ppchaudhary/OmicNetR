@@ -1,0 +1,20 @@
+Inputs after filtering: 10 samples, 2000 genes, 366 metabolomic features
+omic_scca(n_components = 2, penalty_X = 0.9750, penalty_Y = 0.9454) -> keepX = 50, keepY = 20
+latent-variable correlation: comp1 = 0.971, comp2 = 0.923
+Permutation null (1000): median = 0.962, 95th pct = 0.994, max = 0.999; observed = 0.971; p = 0.422
+Edges at weight_threshold = 0.05: 128 (positive 7, negative 121)
+
+Stability over all 45 leave-two-out subsamples:
+
+       unstable (<0.5) intermediate (0.5-0.8)         stable (>=0.8) 
+                   109                     19                      0 
+  max edge selection frequency = 0.58; median = 0.23; component order swapped in 8 of 45 subsamples
+
+Pairwise Pearson + BH over all 732000 gene-feature pairs: 0 at FDR < 0.05; network edges at FDR < 0.05: 0 of 128
+Comp-1 X_score by group: DIL mean = 0.25, OA mean = -0.25; Wilcoxon exact p = 0.548
+Comp-1 Y_score by group: DIL mean = 0.13, OA mean = -0.13; Wilcoxon exact p = 0.841
+
+Normalisation sensitivity (metabolomic comp-1 score vs log2 total ion intensity of the raw file):
+  without sample normalisation: |r| = 0.69
+  with PQN normalisation:       |r| = 0.64
+  overlap of selected metabolomic features (comp 1), raw vs PQN: 16 of 20

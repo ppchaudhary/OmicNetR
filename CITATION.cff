@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use OmicNetR, please cite it as below."
+title: "OmicNetR"
+version: 0.1.2
+license: MIT
+repository-code: "https://github.com/ppchaudhary/OmicNetR"
+authors:
+    - family-names: Chaudhary
+    given-names: Prem Prashant
+    affiliation: "Epithelial Therapeutics Unit, NIAID, NIH"
+    orcid: "https://orcid.org/0000-0002-3467-8608"
+identifiers:
+  - type: doi
+    value: 10.32614/CRAN.package.OmicNetR
+    description: CRAN package DOI

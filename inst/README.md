@@ -9,7 +9,7 @@ devtools::load_all()
 \##OmicNetR
 
 \#OmicNetR is an R package for the integrated analysis of multi-omics
-datasets using Sparse Canonical Correlation Analysis (sCCA).
+datasets using sparse PLS in canonical mode (mixOmics::spls).
 
 \#Installation
 

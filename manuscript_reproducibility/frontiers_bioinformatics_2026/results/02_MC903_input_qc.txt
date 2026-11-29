@@ -1,0 +1,38 @@
+Duplicated feature names: RNA = 28 ; metabolomics = 212 (made unique)
+
+== RNA-seq (file: RNA_seq_normalised.csv): 35682 features x 10 samples
+  integer-valued entries: 34.6%; zeros: 34.6%; all-zero features: 1980
+  column totals:
+   DIL1    DIL2    DIL3    DIL4    DIL5     OA1     OA2     OA3     OA4     OA5 
+3528787 3453221 4876028 3467818 5224235 4055272 3208953 3609033 4213386 7588845 
+  max/min column total = 2.36
+  median-of-ratios size factors (9510 features detected in all samples):
+ DIL1  DIL2  DIL3  DIL4  DIL5   OA1   OA2   OA3   OA4   OA5 
+1.003 1.023 1.032 1.041 1.047 1.003 1.058 1.033 1.017 1.050 
+  size-factor range = 1.003 to 1.058
+
+== Metabolomics (file: Metabolomics_raw.csv): 17058 features x 10 samples
+  integer-valued entries: 81.4%; zeros: 81.4%; all-zero features: 1883
+  column totals:
+    DIL1     DIL2     DIL3     DIL4     DIL5      OA1      OA2      OA3 
+80211690 55313953 70406470 26420924 36972756 81875151 53077424 70179233 
+     OA4      OA5 
+30696096 21559851 
+  max/min column total = 3.80
+  median-of-ratios size factors (94 features detected in all samples):
+ DIL1  DIL2  DIL3  DIL4  DIL5   OA1   OA2   OA3   OA4   OA5 
+0.964 1.958 1.936 0.671 1.341 0.869 1.596 2.034 0.303 0.677 
+  size-factor range = 0.303 to 2.034
+
+Metabolomics feature names that are numeric masses (unannotated): 15788 of 17058
+VERDICT: RNA matrix behaves as DESeq2 median-of-ratios normalised counts (non-integer, size factors ~1).
+VERDICT: metabolomics matrix is NOT normalised (raw peak areas; size factors vary several-fold).
+
+RNA: 16747 genes pass expression filter; top 2000 by variance retained
+Metabolomics: 366 features detected in >= 8/10 samples (of 17058)
+PQN dilution factors:
+ DIL1  DIL2  DIL3  DIL4  DIL5   OA1   OA2   OA3   OA4   OA5 
+0.861 1.476 1.324 0.955 0.562 0.854 1.119 1.365 0.188 0.937 
+Retained 366 most variable metabolomic features (after PQN)
+Of these, numeric-mass (unannotated) names: 331
+Column-total ratio max/min: before PQN = 6.24, after PQN = 2.33 (filtered features)

@@ -20,16 +20,30 @@ align_omics <- function(X, Y) {
   return(list(X = X_aligned, Y = Y_aligned))
 }
 
-#' @title Perform Sparse Canonical Correlation Analysis (sCCA)
-#' @description Fits a sparse PLS model in canonical mode to identify shared variation.
-#' @param X Normalized RNA-seq matrix (Samples x Features).
-#' @param Y Normalized Metabolomics matrix (Samples x Features).
+#' @title Fit a Sparse Canonical Model (Sparse PLS, Canonical Mode)
+#' @description Fits sparse partial least squares in canonical mode with
+#'   \code{mixOmics::spls(mode = "canonical")}. This is a sparse canonical
+#'   correlation-type method: each component maximises the covariance between a
+#'   sparse linear combination of the columns of \code{X} and a sparse linear
+#'   combination of the columns of \code{Y} (equivalently, canonical correlation
+#'   with the within-block covariance matrices replaced by the identity).
+#'   Variables are centred and scaled to unit variance inside \code{spls()}
+#'   (\code{scale = TRUE}). The penalties are converted to the number of variables
+#'   kept per component: \code{keepX = max(round(ncol(X) * (1 - penalty_X)), 1)}
+#'   and \code{keepY = max(round(ncol(Y) * (1 - penalty_Y)), 1)}; the same values
+#'   are used for every component. Requires the Bioconductor package 'mixOmics'.
+#' @param X Normalised matrix for the first omics layer (samples x features),
+#'   e.g. log-transformed normalised RNA-seq counts.
+#' @param Y Normalised matrix for the second omics layer (samples x features),
+#'   e.g. log-transformed normalised metabolite intensities.
 #' @param n_components Number of components.
-#' @param penalty_X Sparsity for X (0 to 1, where 1 is most sparse).
-#' @param penalty_Y Sparsity for Y (0 to 1, where 1 is most sparse).
+#' @param penalty_X Proportion of X variables set to zero on each component (0 to 1; larger is sparser).
+#' @param penalty_Y Proportion of Y variables set to zero on each component (0 to 1; larger is sparser).
 #' @return An object of class \code{"OmicNetR_sCCA"} (a named list) with:
 #' \itemize{
-#'   \item \code{canonical_correlations}: numeric vector of per-component correlations/variance explained from the fitted model.
+#'   \item \code{canonical_correlations}: numeric vector, Pearson correlation between the X and Y latent variables (sample scores) of each component.
+#'   \item \code{explained_variance}: list, proportion of variance of each block explained by each component, as returned by \code{spls()}.
+#'   \item \code{keep}: list with the number of X and Y variables kept per component.
 #'   \item \code{loadings}: list with matrices \code{X} and \code{Y} (feature weights) for each component.
 #'   \item \code{variates}: list with matrices \code{X} and \code{Y} (sample scores) for each component.
 #'   \item \code{penalties}: list with \code{penalty_X} and \code{penalty_Y} used to set sparsity.
@@ -55,8 +69,14 @@ omic_scca <- function(X, Y, n_components = 2, penalty_X = 0.9, penalty_Y = 0.9) 
     keepY = rep(keep_y, n_components)
   )
   
+  latent_cor <- vapply(seq_len(n_components), function(k)
+    stats::cor(scca_result$variates$X[, k], scca_result$variates$Y[, k]), numeric(1))
+  names(latent_cor) <- paste0("comp", seq_len(n_components))
+
   result_list <- list(
-    canonical_correlations = scca_result$expl_var, 
+    canonical_correlations = latent_cor,
+    explained_variance = scca_result$prop_expl_var,
+    keep = list(X = keep_x, Y = keep_y),
     loadings = list(X = scca_result$loadings$X, Y = scca_result$loadings$Y),
     variates = list(X = scca_result$variates$X, Y = scca_result$variates$Y),
     penalties = list(penalty_X = penalty_X, penalty_Y = penalty_Y)
@@ -66,8 +86,12 @@ omic_scca <- function(X, Y, n_components = 2, penalty_X = 0.9, penalty_Y = 0.9) 
   return(result_list)
 }
 
-#' @title Convert sCCA Loadings to Network Edges
-#' @description Generates an edge list for network plotting from sCCA loadings.
+#' @title Convert Component Loadings to Network Edges
+#' @description Generates a bipartite edge list from the loadings of one component.
+#'   For every pair of an X variable and a Y variable with non-zero loadings on the
+#'   selected component, the edge weight is the product of their two loadings.
+#'   Edge weights describe joint contribution to that component; they are not
+#'   pairwise correlations and do not imply direct molecular interactions.
 #' @param scca_model The result object from omic_scca().
 #' @param comp_select Which canonical component to use.
 #' @param weight_threshold Minimum absolute product of weights to include an edge.

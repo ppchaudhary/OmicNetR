@@ -19,5 +19,6 @@ plot_correlation_heatmap(scca_model, X, Y, top_n = 20)
 (Invisible) A numeric matrix of correlations between the selected features in \code{X} and \code{Y}.
 }
 \description{
-Visualizes the correlation matrix with a gradient color scale.
+Heatmap of pairwise Pearson correlations between the X and Y features with
+  the largest absolute component-1 loadings.
 }

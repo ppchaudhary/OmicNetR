@@ -7,34 +7,44 @@ export(plot_bipartite_network)
 export(plot_correlation_heatmap)
 export(plot_pathway_circle)
 export(scca_to_network)
-importFrom(ggplot2,aes)
-importFrom(ggplot2,coord_polar)
-importFrom(ggplot2,element_text)
-importFrom(ggplot2,geom_bar)
-importFrom(ggplot2,ggplot)
-importFrom(ggplot2,labs)
-importFrom(ggplot2,scale_fill_manual)
-importFrom(ggplot2,theme)
-importFrom(ggplot2,theme_minimal)
-importFrom(grDevices,as.raster)
-importFrom(grDevices,colorRampPalette)
-importFrom(graphics,axis)
-importFrom(graphics,image)
-importFrom(graphics,layout)
-importFrom(graphics,legend)
-importFrom(graphics,par)
-importFrom(graphics,plot)
-importFrom(graphics,plot.new)
-importFrom(graphics,plot.window)
-importFrom(graphics,rasterImage)
-importFrom(graphics,rect)
-importFrom(graphics,text)
-importFrom(igraph,E)
-importFrom(igraph,V)
-importFrom(igraph,degree)
-importFrom(igraph,graph_from_data_frame)
-importFrom(igraph,layout_as_bipartite)
-importFrom(igraph,layout_with_fr)
-importFrom(stats,cor)
-importFrom(stats,reorder)
-importFrom(stats,rnorm)
+importFrom(ggplot2,
+  aes,
+  coord_polar,
+  element_text,
+  geom_bar,
+  ggplot,
+  labs,
+  scale_fill_manual,
+  theme,
+  theme_minimal
+)
+importFrom(grDevices,
+  as.raster,
+  colorRampPalette
+)
+importFrom(graphics,
+  axis,
+  image,
+  layout,
+  legend,
+  par,
+  plot,
+  plot.new,
+  plot.window,
+  rasterImage,
+  rect,
+  text
+)
+importFrom(igraph,
+  E,
+  V,
+  degree,
+  graph_from_data_frame,
+  layout_as_bipartite,
+  layout_with_fr
+)
+importFrom(stats,
+  cor,
+  reorder,
+  rnorm
+)

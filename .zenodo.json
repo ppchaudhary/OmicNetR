@@ -1,0 +1,14 @@
+{
+  "title": "OmicNetR: loading-derived bipartite networks from sparse canonical integration of two omics layers (v0.1.2)",
+  "upload_type": "software",
+  "description": "R package OmicNetR v0.1.2 with the reproducibility archive for the Frontiers in Bioinformatics Technology and Code article (manuscript_reproducibility/frontiers_bioinformatics_2026).",
+  "creators": [
+        {"name": "Chaudhary, Prem Prashant", "affiliation": "Epithelial Therapeutics Unit, NIAID, NIH", "orcid": "0000-0002-3467-8608"}
+  ],
+  "license": "MIT",
+  "keywords": ["multi-omics integration", "sparse PLS", "canonical correlation", "network", "R package"],
+  "related_identifiers": [
+    {"identifier": "10.32614/CRAN.package.OmicNetR", "relation": "isSupplementTo", "scheme": "doi"},
+    {"identifier": "https://github.com/ppchaudhary/OmicNetR", "relation": "isSupplementTo", "scheme": "url"}
+  ]
+}

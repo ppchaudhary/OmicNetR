@@ -11,11 +11,12 @@ plot_pathway_circle(scca_model, top_features = 40, pathway_db = "KEGG")
 
 \item{top_features}{Number of most weighted features to map.}
 
-\item{pathway_db}{Conceptual database name for labeling.}
+\item{pathway_db}{Currently unused; retained for backward compatibility. No pathway
+database is queried and no pathway mapping is performed.}
 }
 \value{
 A ggplot2 object.
 }
 \description{
-Visualizes top feature importance in a radial layout.
+Radial bar plot of the largest absolute component-1 loadings across both layers.
 }

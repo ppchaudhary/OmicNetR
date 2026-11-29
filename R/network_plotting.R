@@ -67,10 +67,11 @@ plot_bipartite_network <- function(net_data, gene_color = "#1F77B4", metabolite_
 # ----------------------------------------------------------------------
 
 #' @title Canonical Loading Pathway Circle Plot
-#' @description Visualizes top feature importance in a radial layout.
+#' @description Radial bar plot of the largest absolute component-1 loadings across both layers.
 #' @param scca_model The result object from omic_scca().
 #' @param top_features Number of most weighted features to map.
-#' @param pathway_db Conceptual database name for labeling.
+#' @param pathway_db Currently unused; retained for backward compatibility. No pathway
+#'   database is queried and no pathway mapping is performed.
 #' @return A ggplot2 object.
 #' @importFrom ggplot2 ggplot aes geom_bar coord_polar theme_minimal scale_fill_manual labs theme element_text
 #' @importFrom stats reorder
@@ -115,7 +116,8 @@ plot_pathway_circle <- function(scca_model, top_features = 40, pathway_db = "KEG
 # ----------------------------------------------------------------------
 
 #' @title Global Gene-Metabolite Correlation Heatmap
-#' @description Visualizes the correlation matrix with a gradient color scale.
+#' @description Heatmap of pairwise Pearson correlations between the X and Y features with
+#'   the largest absolute component-1 loadings.
 #' @param scca_model The result object from omic_scca().
 #' @param X Aligned RNA-seq matrix.
 #' @param Y Aligned Metabolomics matrix.

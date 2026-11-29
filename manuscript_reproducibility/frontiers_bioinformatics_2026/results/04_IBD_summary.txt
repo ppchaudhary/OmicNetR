@@ -1,0 +1,158 @@
+Samples: discovery (PRISM) = 155 [CD 68, Control 34, UC 53]; validation = 65 [CD 20, Control 22, UC 23]
+
+Input checks
+  genera: relative abundances, row sums 0.977-0.998 over the 834 genera supplied (subset of all genera)
+  metabolites: 466 named features; sample totals of the full resource matrix are constant (total-signal normalised upstream)
+  median-of-ratios size factors on 117 named features detected in all samples: 0.30-2.53 (IQR 0.86-1.40)
+
+Preprocessing: 337 genera (prevalence >= 25% and mean relative abundance >= 1e-4 in PRISM), CLR with pseudocount 1e-06
+               344 named metabolite features (detected in >= 80% of PRISM samples), half-minimum imputation, log2
+
+Model (PRISM): omic_scca(n_components = 2, penalty_X = 0.9258, penalty_Y = 0.9273) -> keepX = 25, keepY = 25
+  latent-variable correlation: comp1 = 0.883, comp2 = 0.757
+Permutation null (1000): median = 0.422, 95th pct = 0.493, max = 0.604; observed = 0.883; p = 0.0010
+Edges at weight_threshold = 0.05: 111 of 625 possible (positive 21, negative 90)
+
+Subsampling stability (500 x 80% subsamples):
+
+       unstable (<0.5) intermediate (0.5-0.8)         stable (>=0.8) 
+                    31                     31                     49 
+  component order swapped in 11.4% of subsamples; median |loading correlation| with reference = 0.95
+
+Pairwise Pearson + BH (PRISM): 35661 of 115928 genus-metabolite pairs at FDR < 0.05
+  network edges also FDR < 0.05: 111 of 111; sign agreement with r: 111 of 111
+  FDR-significant pairs NOT in the network: 35550
+  correlation between pairwise r and loading product over all 625 selected pairs: 0.68
+
+Component-1 scores by group (PRISM):
+        Control    UC   CD
+X_score   -2.56 -0.24 1.47
+Y_score   -2.94  0.19 1.32
+  Kruskal-Wallis: microbial score p = 5.6e-12; metabolomic score p = 1.7e-10
+  Spearman rho (microbial score, faecal calprotectin), n = 93: 0.52, p = 1.1e-07
+
+Component-1 genus loadings:
+            UMGS856         Copromorpha             Evtepia      Enterococcus_D 
+             -0.034              -0.026              -0.012               0.010 
+       Streptomyces       Fusobacterium             Proteus          Klebsiella 
+              0.013               0.036               0.051               0.073 
+Limosilactobacillus            Kluyvera       Citrobacter_A        Enterococcus 
+              0.080               0.100               0.101               0.108 
+        Citrobacter        Enterobacter     Paraclostridium         Haemophilus 
+              0.128               0.137               0.141               0.197 
+        Phytobacter              Rothia      Granulicatella       Spirillospora 
+              0.218               0.223               0.283               0.288 
+        Veillonella       Mycobacterium      Bradyrhizobium      Staphylococcus 
+              0.301               0.315               0.326               0.365 
+      Acinetobacter 
+              0.409 
+
+Component-1 metabolite loadings:
+                                          HILIC-neg_Cluster_1303: lithocholate 
+                                                                        -0.398 
+                                          HILIC-pos_Cluster_0268: pyridoxamine 
+                                                                        -0.349 
+                                          HILIC-pos_Cluster_0184: pyridoxamine 
+                                                                        -0.322 
+                                        C18-neg_Cluster_0731: lithocholic acid 
+                                                                        -0.316 
+                                         C18-neg_Cluster_0079: undecanedionate 
+                                                                        -0.309 
+                                              HILIC-neg_Cluster_0441: sebacate 
+                                                                        -0.286 
+                                             C8-pos_Cluster_0554: cholestenone 
+                                                                        -0.190 
+                                       HILIC-pos_Cluster_1673: C20:4 carnitine 
+                                                                        -0.176 
+HILIC-pos_Cluster_0521: L-1,2,3,4-tetrahydro-beta-carboline-3-carboxylic acid* 
+                                                                        -0.175 
+                                        C18-neg_Cluster_0833: deoxycholic acid 
+                                                                        -0.166 
+                                             C8-pos_Cluster_0478: cholestenone 
+                                                                        -0.161 
+                                          HILIC-neg_Cluster_0365: azelaic acid 
+                                                                        -0.118 
+                        HILIC-pos_Cluster_0177: 4-hydroxy-3-methylacetophenone 
+                                                                        -0.078 
+                                                C18-neg_Cluster_0064: sebacate 
+                                                                        -0.065 
+                                        HILIC-pos_Cluster_0062: nicotinic acid 
+                                                                        -0.043 
+                                        HILIC-neg_Cluster_0697: pentadecanoate 
+                                                                        -0.042 
+                                         HILIC-pos_Cluster_0152: acetylcholine 
+                                                                        -0.026 
+                                              HILIC-neg_Cluster_0288: suberate 
+                                                                        -0.026 
+                                                 C18-neg_Cluster_0045: azelate 
+                                                                        -0.025 
+                                               HILIC-neg_Cluster_0020: lactate 
+                                                                         0.096 
+                                                 C18-neg_Cluster_1273: cholate 
+                                                                         0.098 
+                                                  HILIC-pos_Cluster_0447: ADMA 
+                                                                         0.158 
+                                                 C18-neg_Cluster_1258: cholate 
+                                                                         0.158 
+                                                 C18-neg_Cluster_0930: cholate 
+                                                                         0.175 
+                                              HILIC-pos_Cluster_0090: creatine 
+                                                                         0.241 
+
+Validation cohort (n = 65), discovery loadings applied to new samples:
+  out-of-sample correlation of component-1 scores = 0.825 (95% CI 0.73-0.89), p = 3.1e-17
+  projected microbial score by group: Control -2.25, UC -1.39, CD -0.51; Kruskal-Wallis p = 0.037
+  edges with the same sign of pairwise r in validation: 111 of 111; same sign and FDR < 0.05 (BH over edges): 108
+  replication by stability class (same sign and FDR < 0.05):
+       unstable (<0.5) intermediate (0.5-0.8)         stable (>=0.8) 
+               "30/31"                "31/31"                "47/49" 
+  independent refit on validation: matching component 1 (|loading correlation| 0.55); selected genera shared 18/25, metabolites 14/25
+  overlap expected by chance: genera 1.9, metabolites 1.8
+
+Sensitivity (discovery fit and independent validation refit):
+ prevalence pseudocount genera comp1_cor KW_p_groups genera_shared_with_main
+       0.25     1.0e-06    337     0.883     5.6e-12                      25
+       0.50     1.0e-06    335     0.883     4.5e-12                      25
+       0.25     5.1e-08    337     0.887     3.0e-12                      18
+ val_refit_component val_refit_loading_cor val_refit_genera_shared
+                   1                  0.55                      18
+                   1                  0.55                      18
+                   2                  0.04                       0
+ val_refit_metabolites_shared
+                           14
+                           14
+                            0
+
+Top 15 edges:
+          Genus                             Metabolite Weight_Product
+  Acinetobacter   HILIC-neg_Cluster_1303: lithocholate     -0.1627386
+ Staphylococcus   HILIC-neg_Cluster_1303: lithocholate     -0.1451233
+  Acinetobacter   HILIC-pos_Cluster_0268: pyridoxamine     -0.1430467
+  Acinetobacter   HILIC-pos_Cluster_0184: pyridoxamine     -0.1318433
+ Bradyrhizobium   HILIC-neg_Cluster_1303: lithocholate     -0.1296674
+  Acinetobacter C18-neg_Cluster_0731: lithocholic acid     -0.1295198
+ Staphylococcus   HILIC-pos_Cluster_0268: pyridoxamine     -0.1275629
+  Acinetobacter  C18-neg_Cluster_0079: undecanedionate     -0.1265039
+  Mycobacterium   HILIC-neg_Cluster_1303: lithocholate     -0.1252728
+    Veillonella   HILIC-neg_Cluster_1303: lithocholate     -0.1194927
+ Staphylococcus   HILIC-pos_Cluster_0184: pyridoxamine     -0.1175722
+  Acinetobacter       HILIC-neg_Cluster_0441: sebacate     -0.1170777
+ Staphylococcus C18-neg_Cluster_0731: lithocholic acid     -0.1155002
+  Spirillospora   HILIC-neg_Cluster_1303: lithocholate     -0.1145086
+ Bradyrhizobium   HILIC-pos_Cluster_0268: pyridoxamine     -0.1139772
+ Selection_Frequency          r          FDR r_validation Replicated
+               0.992 -0.6663826 1.508244e-17   -0.6232517       TRUE
+               0.990 -0.6654751 1.640551e-17   -0.5637731       TRUE
+               0.990 -0.6862321 9.218044e-19   -0.4799977       TRUE
+               0.990 -0.6858211 9.218044e-19   -0.5986422       TRUE
+               0.998 -0.6798676 2.438963e-18   -0.6211795       TRUE
+               0.978 -0.6317603 2.370008e-15   -0.6676493       TRUE
+               0.970 -0.6659981 1.551804e-17   -0.5364333       TRUE
+               0.886 -0.5935350 2.586427e-13   -0.3899974       TRUE
+               0.988 -0.6531460 1.047373e-16   -0.6884804       TRUE
+               0.928 -0.6372030 1.122882e-15   -0.8063811       TRUE
+               0.970 -0.6287514 3.343113e-15   -0.5680556       TRUE
+               0.884 -0.6224943 7.399462e-15   -0.4450278       TRUE
+               0.948 -0.6507292 1.475656e-16   -0.5782255       TRUE
+               0.960 -0.6032010 8.699563e-14   -0.5074868       TRUE
+               0.994 -0.6574097 5.209869e-17   -0.5850405       TRUE

@@ -1,0 +1,14 @@
+OmicNetR 0.1.2 | mixOmics 6.34.0 
+
+[simulated] keepX = 30, keepY = 12
+  max |loadings X diff| = 0; max |loadings Y diff| = 0
+  `canonical_correlations` element: 0.964 0.915 
+  correlation between X and Y latent variables: comp1 = 0.964, comp2 = 0.915
+  non-zero loadings comp1: X = 30, Y = 12
+
+[nutrimouse] keepX = 30, keepY = 10
+  max |loadings X diff| = 0; max |loadings Y diff| = 0
+  `canonical_correlations` element: 0.848 0.811 
+  correlation between X and Y latent variables: comp1 = 0.848, comp2 = 0.811
+  non-zero loadings comp1: X = 30, Y = 10
+

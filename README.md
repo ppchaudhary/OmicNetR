@@ -21,11 +21,12 @@ Uncomment AFTER the package is on CRAN (otherwise it will show as "not found").
 
 # OmicNetR
 
-**OmicNetR** is an R package for integrative multi-omics analysis using
-**Sparse Canonical Correlation Analysis (sCCA)**. It supports an
-end-to-end workflow for aligning multi-omics datasets, fitting an sCCA
-model, creating a gene–metabolite bipartite network, and generating
-summary visualizations.
+**OmicNetR** is an R package for integrating two matched omics layers
+with **sparse PLS in canonical mode** (`mixOmics::spls(mode = "canonical")`),
+a sparse canonical correlation-type method that maximises covariance
+between latent components. It supports aligning datasets, fitting the
+model, creating a gene–metabolite bipartite network from component
+loadings, and generating summary visualizations.
 
 **Disclaimer**  
 OmicNetR is an independent R package for network-guided multi-omics
@@ -137,8 +138,8 @@ str(omics_example, max.level = 1)
 - `generate_dummy_omics()` – generate linked synthetic multi-omics
   data  
 - `align_omics()` – align datasets by sample names  
-- `omic_scca()` – perform sparse canonical correlation analysis  
-- `scca_to_network()` – convert sCCA loadings to network edges  
+- `omic_scca()` – fit sparse PLS in canonical mode via `mixOmics::spls()`  
+- `scca_to_network()` – convert component loadings to signed loading-product edges (not pairwise correlations)  
 - `plot_bipartite_network()` – visualize gene–metabolite networks  
 - `plot_pathway_circle()` – feature importance radial plot  
 - `plot_correlation_heatmap()` – global correlation heatmap
