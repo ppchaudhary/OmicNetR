@@ -16,7 +16,7 @@ Patch release 0.1.2 (documentation corrections and one bug fix; no new modelling
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes
+0 errors | 0 warnings | 1 note
 
 ## Reverse dependencies
 
