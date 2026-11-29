@@ -43,3 +43,12 @@ Fits sparse partial least squares in canonical mode with
   and \code{keepY = max(round(ncol(Y) * (1 - penalty_Y)), 1)}; the same values
   are used for every component. Requires the Bioconductor package 'mixOmics'.
 }
+\examples{
+if (requireNamespace("mixOmics", quietly = TRUE)) {
+  set.seed(1)
+  d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
+  fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
+  fit$canonical_correlations
+  fit$keep
+}
+}

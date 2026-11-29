@@ -11,6 +11,14 @@
 #' @return A graph object (invisibly).
 #' @importFrom igraph graph_from_data_frame V E degree layout_with_fr layout_as_bipartite
 #' @importFrom graphics legend plot
+#' @examples
+#' if (requireNamespace("mixOmics", quietly = TRUE)) {
+#'   set.seed(1)
+#'   d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
+#'   fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
+#'   edges <- scca_to_network(fit, comp_select = 1, weight_threshold = 0.05)
+#'   plot_bipartite_network(edges)
+#' }
 #' @export
 plot_bipartite_network <- function(net_data, gene_color = "#1F77B4", metabolite_color = "#FF7F0E", layout_type = "fr") {
   
@@ -75,6 +83,13 @@ plot_bipartite_network <- function(net_data, gene_color = "#1F77B4", metabolite_
 #' @return A ggplot2 object.
 #' @importFrom ggplot2 ggplot aes geom_bar coord_polar theme_minimal scale_fill_manual labs theme element_text
 #' @importFrom stats reorder
+#' @examples
+#' if (requireNamespace("mixOmics", quietly = TRUE)) {
+#'   set.seed(1)
+#'   d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
+#'   fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
+#'   plot_pathway_circle(fit, top_features = 15)
+#' }
 #' @export
 plot_pathway_circle <- function(scca_model, top_features = 40, pathway_db = "KEGG") {
   
@@ -126,6 +141,13 @@ plot_pathway_circle <- function(scca_model, top_features = 40, pathway_db = "KEG
 #' @importFrom graphics image axis layout par plot.new plot.window rect text rasterImage
 #' @importFrom grDevices colorRampPalette as.raster
 #' @importFrom stats cor
+#' @examples
+#' if (requireNamespace("mixOmics", quietly = TRUE)) {
+#'   set.seed(1)
+#'   d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
+#'   fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
+#'   plot_correlation_heatmap(fit, d$X, d$Y, top_n = 10)
+#' }
 #' @export
 plot_correlation_heatmap <- function(scca_model, X, Y, top_n = 20) {
   

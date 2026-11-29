@@ -22,3 +22,11 @@ plot_correlation_heatmap(scca_model, X, Y, top_n = 20)
 Heatmap of pairwise Pearson correlations between the X and Y features with
   the largest absolute component-1 loadings.
 }
+\examples{
+if (requireNamespace("mixOmics", quietly = TRUE)) {
+  set.seed(1)
+  d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
+  fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
+  plot_correlation_heatmap(fit, d$X, d$Y, top_n = 10)
+}
+}

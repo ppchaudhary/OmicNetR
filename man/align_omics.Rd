@@ -17,3 +17,9 @@ A list containing the aligned X and Y matrices.
 \description{
 Ensures that X and Y matrices have matching samples in the exact same order.
 }
+\examples{
+set.seed(1)
+d <- generate_dummy_omics(n_samples = 20, n_genes = 50, n_metabolites = 15)
+al <- align_omics(d$X, d$Y[sample(nrow(d$Y)), ])
+identical(rownames(al$X), rownames(al$Y))
+}

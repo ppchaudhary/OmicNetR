@@ -13,6 +13,7 @@
   pairwise correlations; `plot_pathway_circle()` performs no pathway mapping and its
   `pathway_db` argument is unused.
 * Added unit tests confirming that `omic_scca()` reproduces `mixOmics::spls()`.
+* Added runnable examples to the help pages of all exported functions.
 
 # OmicNetR 0.1.1
 

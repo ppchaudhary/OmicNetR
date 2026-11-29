@@ -29,3 +29,12 @@ Generates a bipartite edge list from the loadings of one component.
   Edge weights describe joint contribution to that component; they are not
   pairwise correlations and do not imply direct molecular interactions.
 }
+\examples{
+if (requireNamespace("mixOmics", quietly = TRUE)) {
+  set.seed(1)
+  d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
+  fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
+  edges <- scca_to_network(fit, comp_select = 1, weight_threshold = 0.05)
+  head(edges)
+}
+}

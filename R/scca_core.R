@@ -3,6 +3,11 @@
 #' @param X Matrix or data frame (Samples x Features).
 #' @param Y Matrix or data frame (Samples x Features).
 #' @return A list containing the aligned X and Y matrices.
+#' @examples
+#' set.seed(1)
+#' d <- generate_dummy_omics(n_samples = 20, n_genes = 50, n_metabolites = 15)
+#' al <- align_omics(d$X, d$Y[sample(nrow(d$Y)), ])
+#' identical(rownames(al$X), rownames(al$Y))
 #' @export
 align_omics <- function(X, Y) {
   common_samples <- intersect(rownames(X), rownames(Y))
@@ -47,6 +52,14 @@ align_omics <- function(X, Y) {
 #'   \item \code{loadings}: list with matrices \code{X} and \code{Y} (feature weights) for each component.
 #'   \item \code{variates}: list with matrices \code{X} and \code{Y} (sample scores) for each component.
 #'   \item \code{penalties}: list with \code{penalty_X} and \code{penalty_Y} used to set sparsity.
+#' }
+#' @examples
+#' if (requireNamespace("mixOmics", quietly = TRUE)) {
+#'   set.seed(1)
+#'   d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
+#'   fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
+#'   fit$canonical_correlations
+#'   fit$keep
 #' }
 #' @export
 omic_scca <- function(X, Y, n_components = 2, penalty_X = 0.9, penalty_Y = 0.9) {
@@ -101,6 +114,14 @@ omic_scca <- function(X, Y, n_components = 2, penalty_X = 0.9, penalty_Y = 0.9) 
 #'   \item \code{Metabolite}: character, feature name from Y.
 #'   \item \code{Weight_Product}: numeric, product of the selected loadings (edge weight).
 #'   \item \code{Interaction_Type}: character, \code{"Positive"} or \code{"Negative"} based on the sign of \code{Weight_Product}.
+#' }
+#' @examples
+#' if (requireNamespace("mixOmics", quietly = TRUE)) {
+#'   set.seed(1)
+#'   d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
+#'   fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
+#'   edges <- scca_to_network(fit, comp_select = 1, weight_threshold = 0.05)
+#'   head(edges)
 #' }
 #' @export
 scca_to_network <- function(scca_model, comp_select = 1, weight_threshold = 0.05) {

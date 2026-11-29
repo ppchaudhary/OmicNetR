@@ -20,3 +20,11 @@ A ggplot2 object.
 \description{
 Radial bar plot of the largest absolute component-1 loadings across both layers.
 }
+\examples{
+if (requireNamespace("mixOmics", quietly = TRUE)) {
+  set.seed(1)
+  d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
+  fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
+  plot_pathway_circle(fit, top_features = 15)
+}
+}

@@ -26,3 +26,12 @@ A graph object (invisibly).
 \description{
 Optimized version using Base-R igraph engine to prevent memory exhaustion.
 }
+\examples{
+if (requireNamespace("mixOmics", quietly = TRUE)) {
+  set.seed(1)
+  d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
+  fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
+  edges <- scca_to_network(fit, comp_select = 1, weight_threshold = 0.05)
+  plot_bipartite_network(edges)
+}
+}

@@ -6,6 +6,11 @@
 #' @param n_metabolites Number of metabolites (columns in Y).
 #' @param n_linked Number of features linked by a hidden variable.
 #' @return A list containing X (RNA-seq matrix), Y (Metabolomics matrix), and metadata.
+#' @examples
+#' set.seed(1)
+#' d <- generate_dummy_omics(n_samples = 20, n_genes = 50, n_metabolites = 15, n_linked = 5)
+#' dim(d$X)
+#' dim(d$Y)
 #' @export
 generate_dummy_omics <- function(n_samples = 50, n_genes = 1000, n_metabolites = 200, n_linked = 10) {
   
