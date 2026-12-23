@@ -1,0 +1,4 @@
+"dataset","pairs","spearman_abs","sign_agreement","range_structure","same_top_n","top_n"
+"nutrimouse",300,0.91,1,"-0.56 to 0.56",75,85
+"MC903",1000,0.921,1,"-0.95 to 0.89",121,128
+"IBD",625,0.902,1,"-0.59 to 0.54",92,102

@@ -1,17 +1,14 @@
 ## Submission summary
 
-Patch release 0.1.2 (documentation corrections and one bug fix; no new modelling features).
-
-* Corrected the description of the fitted model: `omic_scca()` wraps
-  `mixOmics::spls(mode = "canonical")`; the previous reference to penalised matrix
-  decomposition was inaccurate and has been removed.
-* Fixed `omic_scca()` returning `NULL` for `canonical_correlations`.
-* Added unit tests.
+Update to 0.2.0: new functions for checking sparse PLS networks (permutation test,
+edge stability, edge recurrence, projection of new samples, score plots), a
+scale-free edge measure, a fix for `layout_type = "bipartite"` with igraph >= 2.2,
+and an informative error for duplicated sample identifiers.
 
 ## Test environments
 
 * local: macOS, R 4.5.x
-* win-builder: R-devel (2026-11-17 r90926 ucrt)
+* win-builder: R-devel
 * GitHub Actions: ubuntu-latest, windows-latest, macOS-latest (R release)
 
 ## R CMD check results

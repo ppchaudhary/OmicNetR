@@ -20,6 +20,6 @@ Samples are rows.
 
 | File | Content |
 |---|---|
-| `IBD_genera_relab.csv` | 220 samples x 834 GTDB genera (relative abundance; genera present in >= 25% of samples with mean >= 1e-5) |
+| `IBD_genera_relab.csv` | 220 samples x 830 GTDB genera (relative abundance; pre-filter computed on PRISM samples only: present in >= 10% of PRISM samples with PRISM mean >= 1e-5, a superset of the final filter in 04_IBD_omicnetr.R) |
 | `IBD_metabolites_named.csv` | 220 samples x 466 metabolite features with a putative compound name (total-signal normalised intensities) |
 | `IBD_metadata.csv` | Cohort (PRISM = discovery, Validation), diagnosis (CD, UC, Control), age, faecal calprotectin, medications |

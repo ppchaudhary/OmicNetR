@@ -1,14 +1,21 @@
 # ----------------------------------------------------------------------
-# Plot Bi-partite sCCA Weight Network
+# Plot a bipartite network
 # ----------------------------------------------------------------------
 
-#' @title Plot Bi-partite sCCA Weight Network
-#' @description Optimized version using Base-R igraph engine to prevent memory exhaustion.
-#' @param net_data The edge list data frame from scca_to_network().
-#' @param gene_color Color for gene nodes.
-#' @param metabolite_color Color for metabolite nodes.
-#' @param layout_type igraph layout to use (default "fr").
-#' @return A graph object (invisibly).
+#' @title Plot a Bipartite Network
+#' @description Draws an edge list from \code{scca_to_network()} with igraph. Nodes are
+#'   coloured by layer, edges by sign (green positive, red negative), edge width is
+#'   proportional to the absolute edge score and node size to degree.
+#' @param net_data The edge list data frame from \code{scca_to_network()}.
+#' @param gene_color Colour of the first-layer (X) nodes.
+#' @param metabolite_color Colour of the second-layer (Y) nodes.
+#' @param layout_type \code{"fr"} (Fruchterman-Reingold, default) or \code{"bipartite"}
+#'   (two rows, one per layer).
+#' @param layer_names Display names of the two layers, used in the legend
+#'   (for example \code{c("Genus", "Metabolite")}).
+#' @return The igraph object (invisibly). Its logical vertex attribute \code{type} is
+#'   \code{FALSE} for X and \code{TRUE} for Y variables, as igraph's bipartite functions
+#'   expect; \code{layer} holds the display names.
 #' @importFrom igraph graph_from_data_frame V E degree layout_with_fr layout_as_bipartite
 #' @importFrom graphics legend plot
 #' @examples
@@ -17,65 +24,54 @@
 #'   d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
 #'   fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
 #'   edges <- scca_to_network(fit, comp_select = 1, weight_threshold = 0.05)
-#'   plot_bipartite_network(edges)
+#'   plot_bipartite_network(edges, layer_names = c("Gene", "Metabolite"))
+#'   plot_bipartite_network(edges, layout_type = "bipartite")
 #' }
 #' @export
-plot_bipartite_network <- function(net_data, gene_color = "#1F77B4", metabolite_color = "#FF7F0E", layout_type = "fr") {
-  
-  if (!requireNamespace("igraph", quietly = TRUE)) {
-    stop("Package 'igraph' is required for network plotting.")
+plot_bipartite_network <- function(net_data, gene_color = "#1F77B4", metabolite_color = "#FF7F0E",
+                                   layout_type = c("fr", "bipartite"),
+                                   layer_names = c("Gene", "Metabolite")) {
+  layout_type <- match.arg(layout_type)
+  stopifnot(length(layer_names) == 2)
+  x_nodes <- unique(net_data$Gene); y_nodes <- unique(net_data$Metabolite)
+  if (length(intersect(x_nodes, y_nodes)) > 0) {
+    stop("Some variable names occur in both layers; make them unique before plotting.")
   }
-  
-  used_nodes <- unique(c(net_data$Gene, net_data$Metabolite))
-  nodes <- data.frame(
-    name = used_nodes,
-    type = ifelse(used_nodes %in% net_data$Gene, "Gene", "Metabolite"),
-    stringsAsFactors = FALSE
-  )
-  
-  g <- igraph::graph_from_data_frame(
-    d = net_data[, c("Gene", "Metabolite")], 
-    vertices = nodes, 
-    directed = FALSE
-  )
-  
-  igraph::V(g)$color <- ifelse(igraph::V(g)$type == "Gene", gene_color, metabolite_color)
+  nodes <- data.frame(name = c(x_nodes, y_nodes),
+                      type = c(rep(FALSE, length(x_nodes)), rep(TRUE, length(y_nodes))),
+                      layer = c(rep(layer_names[1], length(x_nodes)), rep(layer_names[2], length(y_nodes))),
+                      stringsAsFactors = FALSE)
+  g <- igraph::graph_from_data_frame(d = net_data[, c("Gene", "Metabolite")],
+                                     vertices = nodes, directed = FALSE)
+  score <- if ("Structure_Product" %in% names(net_data) && identical(attr(net_data, "measure"), "structure"))
+    net_data$Structure_Product else net_data$Weight_Product
+  igraph::V(g)$color <- ifelse(igraph::V(g)$type, metabolite_color, gene_color)
   igraph::V(g)$size <- igraph::degree(g) * 1.5 + 4
   igraph::V(g)$label.cex <- 0.7
   igraph::V(g)$label.font <- 2
   igraph::V(g)$label.color <- "black"
   igraph::V(g)$frame.color <- "white"
-  
   igraph::E(g)$color <- ifelse(net_data$Interaction_Type == "Positive", "#2ca02c", "#d62728")
-  igraph::E(g)$width <- abs(net_data$Weight_Product) * 8
-  
-  message("Rendering network using Base-R Graphics Engine...")
-  
-  l <- if(layout_type == "fr") {
-    igraph::layout_with_fr(g, weights = abs(net_data$Weight_Product))
+  igraph::E(g)$width <- abs(score) / max(abs(score)) * 4 + 0.5
+  l <- if (layout_type == "fr") {
+    igraph::layout_with_fr(g, weights = abs(score))
   } else {
-    igraph::layout_as_bipartite(g)
+    igraph::layout_as_bipartite(g, types = igraph::V(g)$type)
   }
-  
-  graphics::plot(g, 
-                 layout = l,
-                 vertex.label = igraph::V(g)$name,
-                 vertex.label.dist = 1.2,
-                 main = "OmicNetR: Bipartite Network",
-                 sub = paste("Top", nrow(net_data), "sCCA interactions"))
-  
-  graphics::legend("bottomleft", legend=c("Gene", "Metabolite"), 
-                   pt.bg=c(gene_color, metabolite_color), pch=21, pt.cex=2, bty="n", title="Layers")
-  
-  return(invisible(g))
+  graphics::plot(g, layout = l, vertex.label = igraph::V(g)$name, vertex.label.dist = 1.2,
+                 main = "OmicNetR: bipartite network",
+                 sub = paste(nrow(net_data), "edges"))
+  graphics::legend("bottomleft", legend = layer_names, pt.bg = c(gene_color, metabolite_color),
+                   pch = 21, pt.cex = 2, bty = "n", title = "Layers")
+  invisible(g)
 }
 
 # ----------------------------------------------------------------------
 # Canonical Loading Pathway Circle Plot
 # ----------------------------------------------------------------------
 
-#' @title Canonical Loading Pathway Circle Plot
-#' @description Radial bar plot of the largest absolute component-1 loadings across both layers.
+#' @title Radial Plot of the Largest Weights
+#' @description Radial bar plot of the largest absolute component-1 weights across both layers.
 #' @param scca_model The result object from omic_scca().
 #' @param top_features Number of most weighted features to map.
 #' @param pathway_db Currently unused; retained for backward compatibility. No pathway
@@ -118,7 +114,7 @@ plot_pathway_circle <- function(scca_model, top_features = 40, pathway_db = "KEG
     ggplot2::scale_fill_manual(values = c("Gene" = "#1F77B4", "Metabolite" = "#FF7F0E")) +
     ggplot2::labs(
       title = "OmicNetR: Feature Importance",
-      subtitle = paste("Top", top_features, "features (Abs. sCCA Loadings)"),
+      subtitle = paste("Top", top_features, "features (absolute weights)"),
       x = "", y = ""
     ) +
     ggplot2::theme(axis.text.x = ggplot2::element_text(size = 7))

@@ -2,29 +2,38 @@
 % Please edit documentation in R/network_plotting.R
 \name{plot_bipartite_network}
 \alias{plot_bipartite_network}
-\title{Plot Bi-partite sCCA Weight Network}
+\title{Plot a Bipartite Network}
 \usage{
 plot_bipartite_network(
   net_data,
   gene_color = "#1F77B4",
   metabolite_color = "#FF7F0E",
-  layout_type = "fr"
+  layout_type = c("fr", "bipartite"),
+  layer_names = c("Gene", "Metabolite")
 )
 }
 \arguments{
-\item{net_data}{The edge list data frame from scca_to_network().}
+\item{net_data}{The edge list data frame from \code{scca_to_network()}.}
 
-\item{gene_color}{Color for gene nodes.}
+\item{gene_color}{Colour of the first-layer (X) nodes.}
 
-\item{metabolite_color}{Color for metabolite nodes.}
+\item{metabolite_color}{Colour of the second-layer (Y) nodes.}
 
-\item{layout_type}{igraph layout to use (default "fr").}
+\item{layout_type}{\code{"fr"} (Fruchterman-Reingold, default) or \code{"bipartite"}
+(two rows, one per layer).}
+
+\item{layer_names}{Display names of the two layers, used in the legend
+(for example \code{c("Genus", "Metabolite")}).}
 }
 \value{
-A graph object (invisibly).
+The igraph object (invisibly). Its logical vertex attribute \code{type} is
+  \code{FALSE} for X and \code{TRUE} for Y variables, as igraph's bipartite functions
+  expect; \code{layer} holds the display names.
 }
 \description{
-Optimized version using Base-R igraph engine to prevent memory exhaustion.
+Draws an edge list from \code{scca_to_network()} with igraph. Nodes are
+  coloured by layer, edges by sign (green positive, red negative), edge width is
+  proportional to the absolute edge score and node size to degree.
 }
 \examples{
 if (requireNamespace("mixOmics", quietly = TRUE)) {
@@ -32,6 +41,7 @@ if (requireNamespace("mixOmics", quietly = TRUE)) {
   d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
   fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
   edges <- scca_to_network(fit, comp_select = 1, weight_threshold = 0.05)
-  plot_bipartite_network(edges)
+  plot_bipartite_network(edges, layer_names = c("Gene", "Metabolite"))
+  plot_bipartite_network(edges, layout_type = "bipartite")
 }
 }

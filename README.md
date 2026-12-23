@@ -22,24 +22,29 @@ Uncomment AFTER the package is on CRAN (otherwise it will show as "not found").
 # OmicNetR
 
 **OmicNetR** is an R package for integrating two matched omics layers
-with **sparse PLS in canonical mode** (`mixOmics::spls(mode = "canonical")`),
-a sparse canonical correlation-type method that maximises covariance
-between latent components. It supports aligning datasets, fitting the
-model, creating a gene–metabolite bipartite network from component
-loadings, and generating summary visualizations.
+with **sparse PLS in canonical mode**
+(`mixOmics::spls(mode = "canonical")`), a sparse canonical
+correlation-type method that maximises covariance between latent
+components. It supports aligning datasets, fitting the model, creating a
+gene–metabolite bipartite network, and generating summary
+visualizations.
 
-**Disclaimer**  
+**Disclaimer**\
 OmicNetR is an independent R package for network-guided multi-omics
 integration and is not affiliated with any similarly named tools or web
 platforms such as OmicsNet.
 
 ## Installation
 
-### Development version (GitHub)
+### Version described in the Frontiers in Bioinformatics article (0.2.0)
+
+CRAN currently serves 0.1.1; 0.2.0 has been submitted to CRAN. Install
+the article version with:
 
 ``` r
-install.packages("devtools")
-devtools::install_github("ppchaudhary/OmicNetR")
+install.packages("remotes")
+remotes::install_github("ppchaudhary/OmicNetR@v0.2.0")   # version described in the article
+packageVersion("OmicNetR")                                  # should be 0.2.0
 ```
 
 ``` r
@@ -64,7 +69,7 @@ Y <- omics_data$Y
 aligned <- align_omics(X, Y)
 ```
 
-    ## Successfully aligned 60 matching samples.
+    ## Aligned 60 matching samples.
 
 ``` r
 scca_model <- omic_scca(
@@ -76,7 +81,7 @@ scca_model <- omic_scca(
 )
 ```
 
-    ## Model Optimization: Keeping 240 genes and 45 metabolites.
+    ## Keeping 240 X variables and 45 Y variables per component.
 
 ``` r
 net_data <- scca_to_network(
@@ -98,15 +103,15 @@ figures, the blocks below will display them in GitHub.
 
 ### Bipartite gene–metabolite network
 
-<img src="man/figures/network_plot.png" width="80%" />
+<img src="man/figures/network_plot.png" alt="" width="80%" />
 
 ### Feature importance circle plot
 
-<img src="man/figures/circle_plot.png" width="70%" />
+<img src="man/figures/circle_plot.png" alt="" width="70%" />
 
 ### Gene–metabolite correlation heatmap
 
-<img src="man/figures/heatmap_plot.png" width="80%" />
+<img src="man/figures/heatmap_plot.png" alt="" width="80%" />
 
 ## Included example dataset
 
@@ -135,14 +140,28 @@ str(omics_example, max.level = 1)
 
 ## Main functions
 
-- `generate_dummy_omics()` – generate linked synthetic multi-omics
-  data  
-- `align_omics()` – align datasets by sample names  
-- `omic_scca()` – fit sparse PLS in canonical mode via `mixOmics::spls()`  
-- `scca_to_network()` – convert component loadings to signed loading-product edges (not pairwise correlations)  
-- `plot_bipartite_network()` – visualize gene–metabolite networks  
-- `plot_pathway_circle()` – feature importance radial plot  
-- `plot_correlation_heatmap()` – global correlation heatmap
+- `generate_dummy_omics()` – generate linked synthetic multi-omics data\
+- `align_omics()` – align datasets by sample names\
+- `omic_scca()` – fit sparse PLS in canonical mode via
+  `mixOmics::spls()`\
+- `scca_to_network()` – convert component weights to signed edges:
+  weight products (default) or structure-correlation products
+  (`measure = "structure"`); not pairwise correlations\
+- `plot_bipartite_network()` – visualize gene–metabolite networks\
+- `plot_pathway_circle()` – feature importance radial plot\
+- `plot_correlation_heatmap()` – global correlation heatmap\
+- `plot_scores()` – X vs Y sample scores of a component, by group
+
+Checks to run before interpreting a network (new in 0.2.0):
+
+- `scca_permutation_test()` – permutation test of the component and
+  permutation-based edge thresholds\
+- `edge_stability()` – subsampling stability of each edge, with
+  component matching\
+- `project_scores()` / `edge_recurrence()` – out-of-sample scores and
+  edge recurrence in an independent cohort\
+- `match_component()` – match a component (and its sign) between two
+  fits
 
 ## Code of conduct
 

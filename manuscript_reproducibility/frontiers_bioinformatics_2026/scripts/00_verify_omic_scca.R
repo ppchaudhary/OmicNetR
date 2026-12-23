@@ -22,7 +22,7 @@ for (nm in names(cases)) {
   kx <- max(round(ncol(cs$X) * (1 - cs$px)), 1); ky <- max(round(ncol(cs$Y) * (1 - cs$py)), 1)
   fit_m <- mixOmics::spls(cs$X, cs$Y, ncomp = 2, mode = "canonical", keepX = rep(kx, 2), keepY = rep(ky, 2))
   cat(sprintf("[%s] keepX = %d, keepY = %d\n", nm, kx, ky))
-  cat(sprintf("  max |loadings X diff| = %.3g; max |loadings Y diff| = %.3g\n",
+  cat(sprintf("  max |weights X diff| = %.3g; max |weights Y diff| = %.3g\n",
               max(abs(fit_o$loadings$X - fit_m$loadings$X)), max(abs(fit_o$loadings$Y - fit_m$loadings$Y))))
   if (is.null(fit_o$canonical_correlations)) {
     cat("  `canonical_correlations` element is NULL (known bug in OmicNetR 0.1.1; fixed in 0.1.2)\n")
@@ -31,7 +31,7 @@ for (nm in names(cases)) {
   }
   cc <- sapply(1:2, function(k) cor(fit_o$variates$X[, k], fit_o$variates$Y[, k]))
   cat(sprintf("  correlation between X and Y latent variables: comp1 = %.3f, comp2 = %.3f\n", cc[1], cc[2]))
-  cat(sprintf("  non-zero loadings comp1: X = %d, Y = %d\n\n",
+  cat(sprintf("  non-zero weights comp1: X = %d, Y = %d\n\n",
               sum(fit_o$loadings$X[, 1] != 0), sum(fit_o$loadings$Y[, 1] != 0)))
 }
 sink()

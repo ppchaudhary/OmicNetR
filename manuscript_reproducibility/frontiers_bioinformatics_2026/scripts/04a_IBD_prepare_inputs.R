@@ -13,9 +13,12 @@ meta <- rd("metadata.tsv"); gen <- rd("genera.tsv"); mtb <- rd("mtb.tsv")
 stopifnot(identical(meta$Sample, gen$Sample), identical(meta$Sample, mtb$Sample))
 G <- as.matrix(gen[, -1]); rownames(G) <- gen$Sample
 M <- as.matrix(mtb[, -1]); rownames(M) <- mtb$Sample
-## keep genera present in >= 25% of samples with mean relative abundance >= 1e-5 (limits file size);
-## the final filter is applied in 04_IBD_omicnetr.R
-G <- G[, colMeans(G > 0) >= 0.25 & colMeans(G) >= 1e-5, drop = FALSE]
+## Pre-filter to limit file size, computed on the DISCOVERY cohort (PRISM) only, so that no
+## information from the validation cohort is used: keep genera present in >= 10% of PRISM
+## samples with mean PRISM relative abundance >= 1e-5. This is a superset of the final
+## filter (>= 25% and >= 1e-4 in PRISM), applied in 04_IBD_omicnetr.R.
+disc <- grepl("^PRISM", meta$Sample)
+G <- G[, colMeans(G[disc, ] > 0) >= 0.10 & colMeans(G[disc, ]) >= 1e-5, drop = FALSE]
 colnames(G) <- sub("^.*;g__", "", colnames(G))
 colnames(G) <- make.unique(ifelse(colnames(G) == "", "unclassified", colnames(G)))
 ## keep metabolite clusters with a putative compound name (the rest are labelled ': NA')

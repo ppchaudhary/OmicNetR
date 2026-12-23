@@ -29,11 +29,14 @@ OmicNetR is an independent R package for network-guided multi-omics integration 
 
 ## Installation
 
-### Development version (GitHub)
+### Version described in the Frontiers in Bioinformatics article (0.2.0)
+
+CRAN currently serves 0.1.1; 0.2.0 has been submitted to CRAN. Install the article version with:
 
 ```r
-install.packages("devtools")
-devtools::install_github("ppchaudhary/OmicNetR")
+install.packages("remotes")
+remotes::install_github("ppchaudhary/OmicNetR@v0.2.0")   # version described in the article
+packageVersion("OmicNetR")                                  # should be 0.2.0
 ```
 
 ```{r}
@@ -121,10 +124,18 @@ str(omics_example, max.level = 1)
 - `generate_dummy_omics()` – generate linked synthetic multi-omics data  
 - `align_omics()` – align datasets by sample names  
 - `omic_scca()` – fit sparse PLS in canonical mode via `mixOmics::spls()`  
-- `scca_to_network()` – convert component loadings to signed loading-product edges (not pairwise correlations)  
+- `scca_to_network()` – convert component weights to signed edges: weight products (default) or structure-correlation products (`measure = "structure"`); not pairwise correlations  
 - `plot_bipartite_network()` – visualize gene–metabolite networks  
 - `plot_pathway_circle()` – feature importance radial plot  
 - `plot_correlation_heatmap()` – global correlation heatmap  
+- `plot_scores()` – X vs Y sample scores of a component, by group  
+
+Checks to run before interpreting a network (new in 0.2.0):
+
+- `scca_permutation_test()` – permutation test of the component and permutation-based edge thresholds  
+- `edge_stability()` – subsampling stability of each edge, with component matching  
+- `project_scores()` / `edge_recurrence()` – out-of-sample scores and edge recurrence in an independent cohort  
+- `match_component()` – match a component (and its sign) between two fits  
 
 ## Code of conduct
 

@@ -16,15 +16,15 @@ Subsampling stability (500 x 80% subsamples):
 
        unstable (<0.5) intermediate (0.5-0.8)         stable (>=0.8) 
                     24                     47                     14 
-  reference component 1 re-emerged as component 2 in 30.8% of subsamples; median |loading correlation| with reference = 0.87
+  reference component 1 re-emerged as component 2 in 30.8% of subsamples; median |weight correlation| with reference = 0.87
 
 Pairwise Pearson + BH: 212 of 2520 gene-lipid pairs at FDR < 0.05
   network edges also FDR < 0.05 pairwise: 56 of 85
   network edges with |r| < 0.3: 4
-  sign of loading product agrees with sign of pairwise r: 85 of 85
+  sign of weight product agrees with sign of pairwise r: 85 of 85
   FDR-significant pairs NOT in the network: 156 (involving 52 genes and 19 lipids)
-  Spearman correlation between |loading product| and |r| over network edges: 0.62
-  correlation between pairwise r and loading product over all 300 selected-feature pairs: 0.82
+  Spearman correlation between |weight product| and |r| over network edges: 0.62
+  correlation between pairwise r and weight product over all 300 selected-feature pairs: 0.82
 
 Group association of comp-1 scores (for orientation only):
    wt  ppar 

@@ -7,15 +7,18 @@
 align_omics(X, Y)
 }
 \arguments{
-\item{X}{Matrix or data frame (Samples x Features).}
+\item{X}{Matrix or data frame (samples x features).}
 
-\item{Y}{Matrix or data frame (Samples x Features).}
+\item{Y}{Matrix or data frame (samples x features).}
 }
 \value{
 A list containing the aligned X and Y matrices.
 }
 \description{
-Ensures that X and Y matrices have matching samples in the exact same order.
+Keeps the samples present in both matrices and puts them in the same
+  order. Sample identifiers are taken from the row names. Duplicated or missing
+  sample identifiers are an error, because a duplicated identifier would otherwise
+  be matched silently to its first occurrence.
 }
 \examples{
 set.seed(1)

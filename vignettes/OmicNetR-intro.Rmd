@@ -79,7 +79,7 @@ scca_model <- omic_scca(
 str(scca_model, max.level = 1)
 ```
 
-## 4. Convert loadings to an interaction network
+## 4. Convert weights to an interaction network
 
 Edges are formed by pairing selected genes and metabolites and filtering by the absolute product
 of weights (`weight_threshold`).

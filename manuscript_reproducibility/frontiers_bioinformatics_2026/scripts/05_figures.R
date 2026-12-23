@@ -1,4 +1,4 @@
-## 05_figures.R -- Figures 1-4 (vector PDF + 300-dpi TIFF). Run after scripts 00-04.
+## 05_figures.R -- Figures 1-5 and Supplementary Figure S1 (vector PDF + 300-dpi TIFF). Run after scripts 00-04 and 06.
 suppressPackageStartupMessages({ library(OmicNetR); library(grid) })
 dir.create("figures", showWarnings = FALSE)
 col_gene <- "#1F77B4"; col_met <- "#FF7F0E"; col_dil <- "#4D4D4D"; col_oa <- "#C51B7D"
@@ -28,14 +28,14 @@ fig1 <- function() {
   box(unit(0.37, "npc"), yy, W, H, "align_omics()",
       "Keeps samples present in\nboth matrices and puts\nthem in the same order.", "#DEEBF7")
   box(unit(0.62, "npc"), yy, W, H, "omic_scca()",
-      "mixOmics::spls(mode =\n\"canonical\"), scale = TRUE.\npenalty -> keepX, keepY:\nround(p x (1 - penalty)).\nReturns loadings u_k, v_k,\nsample scores and the\nlatent-variable correlation.", "#DEEBF7")
+      "mixOmics::spls(mode =\n\"canonical\"), scale = TRUE.\npenalty -> keepX, keepY:\nround(p x (1 - penalty)).\nReturns unit-norm weights\nu_k, v_k, sample scores and\nthe latent-variable correlation.", "#DEEBF7")
   box(unit(0.87, "npc"), yy, W, H, "scca_to_network()",
-      "For component k, every pair\nof selected features gets\nw_ij = u_ik x v_jk.\nEdges kept if |w_ij| >= tau.\nSign = concordant (+) or\ndiscordant (-) loadings.", "#DEEBF7")
+      "For component k, every pair\nof selected features gets\nw_ij = u_ik x v_jk, or the\nstructure-correlation product.\nEdges kept if |score| >= tau.\nSign = concordant (+) or\ndiscordant (-) weights.", "#DEEBF7")
   arr(0.228, 0.66, 0.262, 0.66); arr(0.478, 0.66, 0.512, 0.66); arr(0.728, 0.66, 0.762, 0.66)
   box(unit(0.37, "npc"), unit(0.2, "npc"), unit(0.44, "npc"), unit(0.28, "npc"), "Plots",
-      "plot_bipartite_network(): edge list as a bipartite graph\nplot_pathway_circle(): largest absolute component-1 loadings\nplot_correlation_heatmap(): pairwise r of top-loading features", "#FFF2CC")
-  box(unit(0.8, "npc"), unit(0.2, "npc"), unit(0.36, "npc"), unit(0.28, "npc"), "Checks used in this paper",
-      "Permutation null for the latent correlation\nSubsampling stability of each edge\nComparison with pairwise r + BH-FDR\nReplication in an independent cohort", "#E5F5E0")
+      "plot_bipartite_network(): edge list as a bipartite graph\nplot_pathway_circle(): largest absolute component-1 weights\nplot_scores(): X vs Y sample scores by group\nplot_correlation_heatmap(): pairwise r of top-loading features", "#FFF2CC")
+  box(unit(0.8, "npc"), unit(0.2, "npc"), unit(0.36, "npc"), unit(0.28, "npc"), "Checks (exported since 0.2.0)",
+      "scca_permutation_test(): latent r and edge thresholds\nedge_stability(): subsampling, component matching\nproject_scores(), edge_recurrence(): new cohort\n(plus pairwise r + BH-FDR in the scripts)", "#E5F5E0")
   arr(0.87, 0.46, 0.87, 0.345); arr(0.80, 0.46, 0.55, 0.345)
 }
 both("Figure1", 7.2, 4.0, fig1)
@@ -47,10 +47,10 @@ fitN <- readRDS("results/01_nutrimouse_fit.rds")
 obsN <- abs(cor(fitN$variates$X[, 1], fitN$variates$Y[, 1]))
 data(nutrimouse, package = "mixOmics")
 Xn <- as.matrix(nutrimouse$gene); Yn <- as.matrix(nutrimouse$lipid)
-selg <- names(which(fitN$loadings$X[, 1] != 0)); sell <- names(which(fitN$loadings$Y[, 1] != 0))
+selg <- names(which(fitN$weights$X[, 1] != 0)); sell <- names(which(fitN$weights$Y[, 1] != 0))
 allp <- expand.grid(Gene = selg, Metabolite = sell, stringsAsFactors = FALSE)
 allp$r <- mapply(function(g, l) cor(Xn[, g], Yn[, l]), allp$Gene, allp$Metabolite)
-allp$w <- fitN$loadings$X[allp$Gene, 1] * fitN$loadings$Y[allp$Metabolite, 1]
+allp$w <- fitN$weights$X[allp$Gene, 1] * fitN$weights$Y[allp$Metabolite, 1]
 allp$key <- paste(allp$Gene, allp$Metabolite); E$key <- paste(E$Gene, E$Metabolite)
 allp$cls <- E$Stability[match(allp$key, E$key)]
 fig2 <- function() {
@@ -64,12 +64,12 @@ fig2 <- function() {
   st <- E[E$Selection_Frequency >= 0.8, ]
   par(mar = c(1, 1, 3, 1))
   set.seed(7)
-  suppressMessages(plot_bipartite_network(st[, c("Gene", "Metabolite", "Weight_Product", "Interaction_Type")]))
+  suppressMessages(plot_bipartite_network(st[, c("Gene", "Metabolite", "Weight_Product", "Interaction_Type")], layer_names = c("Gene", "Fatty acid")))
   panel("B")
   par(mar = c(4.2, 4.2, 3, 1))
   cl <- ifelse(is.na(allp$cls), "grey75", stab_col[allp$cls])
   plot(allp$r, allp$w, pch = 21, bg = cl, col = "grey30", lwd = 0.4, cex = 0.9,
-       xlab = "Pairwise Pearson r (gene, lipid)", ylab = "Loading product w (component 1)")
+       xlab = "Pairwise Pearson r (gene, lipid)", ylab = "Weight product w (component 1)")
   abline(h = c(-0.05, 0.05), lty = 2, col = "grey50"); abline(h = 0, v = 0, col = "grey85")
   legend("bottomright", c(names(stab_col), "below tau = 0.05"), pt.bg = c(stab_col, "grey75"),
          pch = 21, bty = "n", cex = 0.72, title = "Edge stability")
@@ -78,11 +78,17 @@ fig2 <- function() {
 both("Figure2", 7.2, 6.4, fig2)
 
 ## ---------------- Figure 3: IBD (Franzosa et al. 2019) ----------------
-I <- read.csv("results/04_IBD_edges.csv", stringsAsFactors = FALSE, check.names = FALSE)
+I <- read.csv("results/06_E_IBD_edges_with_recurrence.csv", stringsAsFactors = FALSE, check.names = FALSE)
 nullI <- read.csv("results/04_IBD_permutation_null.csv")$null_comp1_cor
 fitI <- readRDS("results/04_IBD_fit.rds")
 obsI <- abs(cor(fitI$variates$X[, 1], fitI$variates$Y[, 1]))
 scI <- read.csv("results/04_IBD_comp1_scores.csv", stringsAsFactors = FALSE)
+ibd <- readRDS("results/04_IBD_inputs.rds")
+fv <- suppressMessages(omic_scca(ibd$Xv[, rownames(fitI$weights$X)], ibd$Yv[, rownames(fitI$weights$Y)], 2,
+                                 fitI$penalties$penalty_X, fitI$penalties$penalty_Y))
+mv <- match_component(fitI, fv, 1)
+wv_all <- outer(mv$fit$weights$X[, mv$component], mv$fit$weights$Y[, mv$component])
+I$w_validation <- wv_all[cbind(I$Genus, I$Metabolite)]
 short_met <- function(x) {
   nm <- sub("^[^:]+: ", "", x); nm <- sub("\\*$", "", nm)
   u <- unique(x); lab <- setNames(make.unique(sub("^[^:]+: ", "", sub("\\*$", "", u)), sep = " "), u)
@@ -100,7 +106,7 @@ fig3 <- function() {
   net <- data.frame(Gene = st$Genus, Metabolite = short_met(st$Metabolite), Weight_Product = st$Weight_Product,
                     Interaction_Type = st$Interaction_Type, stringsAsFactors = FALSE)
   par(mar = c(1, 1, 3, 1)); set.seed(5)
-  suppressMessages(plot_bipartite_network(net))
+  suppressMessages(plot_bipartite_network(net, layer_names = c("Genus", "Metabolite")))
   panel("B")
   par(mar = c(4.2, 4.2, 3, 1))
   scI$Group <- factor(scI$Group, levels = c("Control", "UC", "CD"))
@@ -116,10 +122,13 @@ fig3 <- function() {
   panel("C")
   cl <- stab_col[I$Stability]
   par(mar = c(4.2, 4.2, 3, 1), pty = "s")
-  plot(I$r, I$r_validation, pch = 21, bg = cl, col = "grey30", lwd = 0.4, xlim = c(-0.9, 0.9), ylim = c(-0.9, 0.9),
-       xlab = "Pairwise r, discovery cohort", ylab = "Pairwise r, validation cohort")
-  abline(0, 1, lty = 2, col = "grey50"); abline(h = 0, v = 0, col = "grey85")
-  legend("topleft", names(stab_col), pt.bg = stab_col, pch = 21, bty = "n", cex = 0.72, title = "Edge stability")
+  lim <- range(c(I$Weight_Product, wv_all)) * 1.08
+  plot(I$Weight_Product, I$w_validation, pch = ifelse(I$Recurs_validation_refit, 21, 4), bg = cl, col = ifelse(I$Recurs_validation_refit, "grey30", cl),
+       lwd = ifelse(I$Recurs_validation_refit, 0.4, 1.2), xlim = lim, ylim = lim,
+       xlab = "Weight product, discovery fit", ylab = "Weight product, validation refit")
+  abline(h = c(-0.05, 0.05), v = c(-0.05, 0.05), lty = 2, col = "grey50"); abline(h = 0, v = 0, col = "grey85")
+  legend("topleft", c(names(stab_col), "recurs (|w| >= 0.05, same sign)", "does not recur"), pt.bg = c(stab_col, "white", NA),
+         pch = c(21, 21, 21, 21, 4), col = c(rep("grey30", 4), "grey30"), bty = "n", cex = 0.62, title = "Edge stability")
   panel("D"); par(pty = "m")
 }
 both("Figure3", 7.2, 7.0, fig3)
@@ -165,4 +174,73 @@ fig4 <- function() {
   panel("D")
 }
 both("Figure4", 7.2, 6.4, fig4)
-cat("Figures 1-4 written to figures/\n")
+
+## ---------------- Figure 5: component-1 scores by phenotype, all datasets ----------------
+SC <- read.csv("results/06_F_component1_scores.csv", stringsAsFactors = FALSE)
+fig5 <- function() {
+  par(mfrow = c(2, 2), mar = c(4.2, 4.2, 3, 1), mgp = c(2.4, 0.7, 0), las = 1, cex.axis = 0.85)
+  sc_plot <- function(s, grp, cols, pchs, main, xl, yl, leg_pch = NULL, leg2 = NULL) {
+    plot(s$t_X, s$t_Y, type = "n", xlab = xl, ylab = yl)
+    points(s$t_X, s$t_Y, pch = pchs, bg = cols[grp], col = "grey25", lwd = 0.5, cex = 1.1)
+    mtext(sprintf("%s: r = %.2f", main, cor(s$t_X, s$t_Y)), side = 3, line = 0.3, adj = 0, cex = 0.78)
+  }
+  ## A nutrimouse: genotype by colour, diet by shape
+  s <- SC[SC$dataset == "nutrimouse", ]; gt <- factor(s$group, levels = c("wt", "ppar"))
+  dt <- factor(s$group2, levels = c("ref", "coc", "sun", "lin", "fish"))
+  gcol <- c(wt = "#2166AC", ppar = "#D6604D"); dpch <- c(21, 22, 23, 24, 25)
+  sc_plot(s, gt, gcol, dpch[as.integer(dt)], "Nutrimouse (n = 40)", "Gene score, component 1", "Fatty-acid score, component 1")
+  legend("bottomright", c("wild type", "PPARa-/-"), pt.bg = gcol, pch = 21, bty = "n", cex = 0.68)
+  legend("topleft", c("reference", "coconut", "sunflower", "linseed", "fish"), pch = dpch, pt.bg = "grey80", bty = "n", cex = 0.62, title = "Diet")
+  panel("A")
+  ## B, C IBD discovery and validation (validation: discovery weights applied to new samples)
+  icol <- c(Control = "#D9D9D9", UC = "#9ECAE1", CD = "#08519C")
+  for (co in c("PRISM", "Validation")) {
+    s <- SC[SC$dataset == paste0("IBD_", co), ]; g <- factor(s$group, levels = names(icol))
+    sc_plot(s, g, icol, c(21, 22, 24)[as.integer(g)],
+            if (co == "PRISM") "IBD discovery, fitted (n = 155)" else "IBD validation, projected (n = 65)",
+            "Microbial score, component 1", "Metabolomic score, component 1")
+    legend("topleft", names(icol), pt.bg = icol, pch = c(21, 22, 24), bty = "n", cex = 0.68)
+    panel(if (co == "PRISM") "B" else "C")
+  }
+  ## D MC903
+  s <- SC[SC$dataset == "MC903", ]; g <- factor(s$group, levels = c("DIL", "OA"))
+  sc_plot(s, g, c(DIL = col_dil, OA = col_oa), c(21, 24)[as.integer(g)], "MC903 (n = 10)",
+          "Transcriptomic score, component 1", "Metabolomic score, component 1")
+  lab <- s$sample %in% c("DIL1", "OA1")
+  text(s$t_X[lab], s$t_Y[lab], s$sample[lab], pos = 3, cex = 0.65, offset = 0.5)
+  legend("bottomright", c("DIL", "OA"), pt.bg = c(col_dil, col_oa), pch = c(21, 24), bty = "n", cex = 0.68)
+  panel("D")
+}
+both("Figure5", 7.2, 6.6, fig5)
+
+## ---------------- Supplementary Figure S1: threshold sensitivity and edge measures ----------------
+TS <- read.csv("results/06_B_threshold_sensitivity.csv")
+PT <- read.csv("results/06_C_permutation_thresholds.csv")
+figS1 <- function() {
+  par(mfrow = c(1, 3), mar = c(4.2, 4.4, 3, 1), mgp = c(2.5, 0.7, 0), las = 1, cex.axis = 0.85)
+  dcol <- c(IBD = "#08519C", nutrimouse = "#2166AC", MC903 = col_oa); dlty <- c(IBD = 1, nutrimouse = 2, MC903 = 3)
+  dcol["nutrimouse"] <- "#4D9221"
+  plot(range(TS$tau), c(1, max(TS$edges)), type = "n", log = "y", xlab = expression("Threshold " * tau * " on |w|"), ylab = "Edges (log scale)")
+  for (d in names(dcol)) { t <- TS[TS$dataset == d, ]; t <- t[t$edges > 0, ]
+    lines(t$tau, t$edges, col = dcol[d], lty = dlty[d], lwd = 1.6); points(t$tau, t$edges, pch = 16, col = dcol[d], cex = 0.8)
+  }
+  abline(v = 0.05, col = "grey60", lwd = 2)
+  legend("bottomleft", names(dcol), col = dcol, lty = dlty, lwd = 1.6, bty = "n", cex = 0.75)
+  panel("A")
+  plot(range(TS$tau), c(0, 1), type = "n", xlab = expression("Threshold " * tau * " on |w|"), ylab = "Share of edges")
+  for (d in names(dcol)) { t <- TS[TS$dataset == d & TS$edges > 0, ]
+    lines(t$tau, t$stable / t$edges, col = dcol[d], lty = dlty[d], lwd = 1.6); points(t$tau, t$stable / t$edges, pch = 16, col = dcol[d], cex = 0.8) }
+  t <- TS[TS$dataset == "IBD" & TS$edges > 0, ]
+  lines(t$tau, t$recur_validation / t$edges, col = dcol["IBD"], lwd = 1.6, lty = 4); points(t$tau, t$recur_validation / t$edges, pch = 2, col = dcol["IBD"], cex = 0.8)
+  legend("topleft", c("stable, each dataset", "IBD: recurs in validation refit"), lty = c(1, 4), pch = c(16, 2), col = c("grey30", dcol["IBD"]), bty = "n", cex = 0.72)
+  panel("B")
+  e <- scca_to_network(fitI, 1, 0, measure = "structure")
+  plot(e$Weight_Product, e$Structure_Product, pch = 21, bg = ifelse(abs(e$Weight_Product) >= 0.05, "#08519C", "grey80"), col = "grey30", lwd = 0.3, cex = 0.8,
+       xlab = "Weight product w (IBD, component 1)", ylab = "Structure-correlation product")
+  abline(h = 0, v = 0, col = "grey85"); abline(v = c(-0.05, 0.05), lty = 2, col = "grey50")
+  ps <- PT$tau_structure_perm95[PT$dataset == "IBD"]; abline(h = c(-ps, ps), lty = 3, col = "grey40")
+  mtext(sprintf("Spearman (absolute values) = %.2f", cor(abs(e$Weight_Product), abs(e$Structure_Product), method = "spearman")), side = 3, line = 0.3, adj = 0, cex = 0.7)
+  panel("C")
+}
+both("FigureS1", 7.2, 2.9, figS1)
+cat("Figures 1-5 and S1 written to figures/\n")

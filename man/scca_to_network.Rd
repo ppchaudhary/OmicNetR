@@ -2,39 +2,58 @@
 % Please edit documentation in R/scca_core.R
 \name{scca_to_network}
 \alias{scca_to_network}
-\title{Convert Component Loadings to Network Edges}
+\title{Convert a Component into a Bipartite Edge List}
 \usage{
-scca_to_network(scca_model, comp_select = 1, weight_threshold = 0.05)
+scca_to_network(
+  scca_model,
+  comp_select = 1,
+  weight_threshold = 0.05,
+  measure = c("weight", "structure")
+)
 }
 \arguments{
-\item{scca_model}{The result object from omic_scca().}
+\item{scca_model}{The result object from \code{omic_scca()}.}
 
-\item{comp_select}{Which canonical component to use.}
+\item{comp_select}{Which component to use.}
 
-\item{weight_threshold}{Minimum absolute product of weights to include an edge.}
+\item{weight_threshold}{Minimum absolute edge score to include an edge.}
+
+\item{measure}{\code{"weight"} or \code{"structure"} (see Description).}
 }
 \value{
-A \code{data.frame} of edges with one row per gene-metabolite pair passing the threshold, containing:
-\itemize{
-  \item \code{Gene}: character, feature name from X.
-  \item \code{Metabolite}: character, feature name from Y.
-  \item \code{Weight_Product}: numeric, product of the selected loadings (edge weight).
-  \item \code{Interaction_Type}: character, \code{"Positive"} or \code{"Negative"} based on the sign of \code{Weight_Product}.
-}
+A \code{data.frame} with one row per pair passing the threshold:
+  \code{Gene} (X variable), \code{Metabolite} (Y variable), \code{Weight_Product},
+  \code{Structure_Product} (when \code{measure = "structure"}) and
+  \code{Interaction_Type} (\code{"Positive"} or \code{"Negative"}, from the sign of the
+  chosen score). The column names \code{Gene} and \code{Metabolite} are kept for
+  compatibility; any two layers can be used.
 }
 \description{
-Generates a bipartite edge list from the loadings of one component.
-  For every pair of an X variable and a Y variable with non-zero loadings on the
-  selected component, the edge weight is the product of their two loadings.
-  Edge weights describe joint contribution to that component; they are not
+For every pair of an X variable and a Y variable with non-zero weights
+  on the selected component, computes an edge score and keeps the pairs whose
+  absolute score reaches the threshold. Two scores are available:
+  \itemize{
+  \item \code{measure = "weight"} (default): the product of the two weights,
+    \eqn{w_{ij} = u_{ik} v_{jk}}. Because both weight vectors have unit norm, a
+    typical product is about \eqn{1/\sqrt{k_X k_Y}}, so the meaning of a fixed
+    threshold depends on how many variables are kept.
+  \item \code{measure = "structure"}: the product of structure correlations,
+    \eqn{\mathrm{cor}(x_i, t_{Yk})\,\mathrm{cor}(y_j, t_{Xk})}, where
+    \eqn{t_{Xk}} and \eqn{t_{Yk}} are the component's sample scores. It lies
+    between -1 and 1 whatever the numbers of variables. In non-sparse PLS each
+    weight is proportional to the first of these correlations, so the two scores
+    rank pairs similarly; sparsity shrinks the weights.
+  }
+  Edge scores describe joint contribution to one component; they are not
   pairwise correlations and do not imply direct molecular interactions.
+  \code{scca_permutation_test()} gives a permutation-based threshold for either score.
 }
 \examples{
 if (requireNamespace("mixOmics", quietly = TRUE)) {
   set.seed(1)
   d <- generate_dummy_omics(n_samples = 30, n_genes = 60, n_metabolites = 20, n_linked = 5)
   fit <- omic_scca(d$X, d$Y, n_components = 2, penalty_X = 0.8, penalty_Y = 0.5)
-  edges <- scca_to_network(fit, comp_select = 1, weight_threshold = 0.05)
-  head(edges)
+  head(scca_to_network(fit, comp_select = 1, weight_threshold = 0.05))
+  head(scca_to_network(fit, comp_select = 1, weight_threshold = 0.3, measure = "structure"))
 }
 }

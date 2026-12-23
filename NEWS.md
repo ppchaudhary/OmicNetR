@@ -1,3 +1,30 @@
+# OmicNetR 0.2.0
+
+New functions (the checks used in the accompanying article):
+
+* `scca_permutation_test()`: permutation null for the component-1 score correlation,
+  and permutation-based thresholds for edge scores.
+* `edge_stability()`: subsampling stability of edges, with component matching.
+* `edge_recurrence()`: refits on new samples (e.g. an independent cohort) and reports
+  which edges recur with the same sign.
+* `project_scores()`: out-of-sample scores for new samples.
+* `match_component()`: matches a component, and its sign, between two fits.
+* `plot_scores()`: scatter plot of a component's X and Y sample scores by group.
+
+Changes:
+
+* `scca_to_network()` gains `measure = "structure"`, the product of the correlations
+  of each variable with the other layer's sample score (scale-free, between -1 and 1).
+  The default, `measure = "weight"`, is unchanged.
+* `omic_scca()` also returns `weights` (identical to `loadings`; the vectors are PLS
+  weight vectors, which mixOmics stores as loadings), the fitted `data`, and the column
+  `center` and `scale` used by `project_scores()`.
+* `plot_bipartite_network()` gains `layer_names` for the legend; the vertex attribute
+  `type` is now logical, so `layout_type = "bipartite"` works (it failed with
+  igraph >= 2.2).
+* `align_omics()` now stops with the list of duplicated or missing sample identifiers,
+  instead of silently keeping the first match.
+
 # OmicNetR 0.1.2
 
 * Documentation: `omic_scca()` is now described accurately as sparse partial least

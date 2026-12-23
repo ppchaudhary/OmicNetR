@@ -43,7 +43,7 @@ cat(sprintf("  positive = %d, negative = %d\n", sum(edges$Weight_Product > 0), s
 st <- edge_stability(X, Y, fit, edges, PX, PY, TAU, B = B, frac = 0.8, ncomp = NCOMP, seed = 11)
 E <- st$edges
 cat(sprintf("\nSubsampling stability (%d x 80%% subsamples):\n", B)); print(table(E$Stability))
-cat(sprintf("  reference component 1 re-emerged as component 2 in %.1f%% of subsamples; median |loading correlation| with reference = %.2f\n",
+cat(sprintf("  reference component 1 re-emerged as component 2 in %.1f%% of subsamples; median |weight correlation| with reference = %.2f\n",
             100 * mean(st$matched_comp != 1), median(st$match_cor)))
 
 ## Pairwise correlation comparison (Reviewer 1, point 6)
@@ -60,16 +60,16 @@ in_net <- edge_key(sig) %in% edge_key(E)
 cat(sprintf("\nPairwise Pearson + BH: %d of %d gene-lipid pairs at FDR < 0.05\n", nrow(sig), nrow(pw)))
 cat(sprintf("  network edges also FDR < 0.05 pairwise: %d of %d\n", sum(E$FDR < 0.05), nrow(E)))
 cat(sprintf("  network edges with |r| < 0.3: %d\n", sum(abs(E$r) < 0.3)))
-cat(sprintf("  sign of loading product agrees with sign of pairwise r: %d of %d\n", sum(E$Sign_Agrees_With_r), nrow(E)))
+cat(sprintf("  sign of weight product agrees with sign of pairwise r: %d of %d\n", sum(E$Sign_Agrees_With_r), nrow(E)))
 cat(sprintf("  FDR-significant pairs NOT in the network: %d (involving %d genes and %d lipids)\n",
             sum(!in_net), length(unique(sig$Gene[!in_net])), length(unique(sig$Metabolite[!in_net]))))
-cat(sprintf("  Spearman correlation between |loading product| and |r| over network edges: %.2f\n",
+cat(sprintf("  Spearman correlation between |weight product| and |r| over network edges: %.2f\n",
             cor(abs(E$Weight_Product), abs(E$r), method = "spearman")))
 ## What a single component summarises: how much of the cross-correlation among the selected
-## features is reproduced by the rank-1 loading structure?
+## features is reproduced by the rank-1 weight structure?
 sel_g <- names(which(fit$loadings$X[,1] != 0)); sel_l <- names(which(fit$loadings$Y[,1] != 0))
 R <- cor(X[, sel_g], Y[, sel_l]); U <- outer(fit$loadings$X[sel_g,1], fit$loadings$Y[sel_l,1])
-cat(sprintf("  correlation between pairwise r and loading product over all %d selected-feature pairs: %.2f\n",
+cat(sprintf("  correlation between pairwise r and weight product over all %d selected-feature pairs: %.2f\n",
             length(R), cor(as.vector(R), as.vector(U))))
 cat("\nGroup association of comp-1 scores (for orientation only):\n")
 print(round(tapply(fit$variates$X[,1], nutrimouse$genotype, mean), 2))

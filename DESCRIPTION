@@ -1,7 +1,7 @@
 Package: OmicNetR
 Type: Package
 Title: Network-Based Integration of Two Omics Layers Using Sparse PLS
-Version: 0.1.2
+Version: 0.2.0
 Authors@R:
     person(given = "Prem Prashant",
            family = "Chaudhary",
@@ -14,10 +14,13 @@ Description: Provides a workflow for integrating two matched omics layers:
 	canonical correlation-type method that maximises covariance between latent
 	components) fitted with the 'mixOmics' function spls() (Le Cao et al. (2008)
 	<doi:10.2202/1544-6115.1390>; Rohart et al. (2017)
-	<doi:10.1371/journal.pcbi.1005752>), conversion of component loadings into
-	signed gene-metabolite bipartite networks, and visualisation of loadings,
-	correlations and networks. Network edges are products of component loadings
-	and are not pairwise correlations or molecular interactions.
+	<doi:10.1371/journal.pcbi.1005752>), conversion of component weights into
+	signed gene-metabolite bipartite networks, checks of whether a network can be
+	interpreted (permutation test, subsampling stability, projection and edge
+	recurrence in new samples), and visualisation of weights, scores,
+	correlations and networks. Network edges are products of component weights
+	(or of structure correlations) and are not pairwise correlations or
+	molecular interactions.
 	This package is not affiliated with any similarly named tools or platforms.
 URL: https://github.com/ppchaudhary/OmicNetR
 BugReports: https://github.com/ppchaudhary/OmicNetR/issues
@@ -26,6 +29,7 @@ Encoding: UTF-8
 LazyData: true
 Imports:
     stats,
+    utils,
     graphics,
     grDevices,
     ggplot2,

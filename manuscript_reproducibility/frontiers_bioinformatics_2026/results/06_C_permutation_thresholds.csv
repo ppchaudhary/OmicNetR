@@ -1,0 +1,4 @@
+"dataset","latent_cor","p_value","tau_weight_perm95","edges_weight_perm","tau_structure_perm95","edges_structure_perm"
+"nutrimouse",0.848,0.000999,0.3081,0,0.349,82
+"MC903",0.971,0.436,0.195,0,0.981,0
+"IBD",0.881,0.000999,0.2833,0,0.164,625

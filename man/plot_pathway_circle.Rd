@@ -2,7 +2,7 @@
 % Please edit documentation in R/network_plotting.R
 \name{plot_pathway_circle}
 \alias{plot_pathway_circle}
-\title{Canonical Loading Pathway Circle Plot}
+\title{Radial Plot of the Largest Weights}
 \usage{
 plot_pathway_circle(scca_model, top_features = 40, pathway_db = "KEGG")
 }
@@ -18,7 +18,7 @@ database is queried and no pathway mapping is performed.}
 A ggplot2 object.
 }
 \description{
-Radial bar plot of the largest absolute component-1 loadings across both layers.
+Radial bar plot of the largest absolute component-1 weights across both layers.
 }
 \examples{
 if (requireNamespace("mixOmics", quietly = TRUE)) {

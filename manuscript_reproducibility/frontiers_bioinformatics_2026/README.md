@@ -2,22 +2,27 @@
 
 Reproduces all results, tables and figures of:
 
-> Chaudhary PP, Kaur M, Yadav M, Myles IA. OmicNetR: an R package for loading-derived
+> Chaudhary PP, Kaur M, Yadav M, Myles IA. OmicNetR: an R package for weight-derived
 > bipartite networks from sparse canonical integration of two omics layers.
 
 ## Requirements
-R >= 4.5, OmicNetR 0.1.2 (CRAN or GitHub release v0.1.2), mixOmics 6.34.0 (Bioconductor),
-igraph, ggplot2. Exact versions used are in `results/sessionInfo.txt`.
+R >= 4.5, **OmicNetR 0.2.0** (GitHub release v0.2.0; CRAN currently serves 0.1.1, which
+lacks the functions used here), mixOmics 6.34.0 (Bioconductor), igraph, ggplot2. Exact
+versions used are in `results/sessionInfo.txt`.
 
 ```r
-install.packages("OmicNetR")                    # >= 0.1.2
 if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
 BiocManager::install("mixOmics")
+install.packages("remotes")
+remotes::install_github("ppchaudhary/OmicNetR@v0.2.0")   # version described in the article
+packageVersion("OmicNetR")                               # must be 0.2.0
 ```
+
+`run_all.sh` stops with an error unless OmicNetR 0.2.0 is installed.
 
 ## Run
 ```bash
-bash run_all.sh        # about 3-5 minutes on a laptop
+bash run_all.sh        # about 8 minutes on two CPU cores
 ```
 
 | Script | Output | Manuscript |
@@ -27,12 +32,19 @@ bash run_all.sh        # about 3-5 minutes on a laptop
 | `02_MC903_input_qc.R` | `results/02_MC903_input_qc.txt` | Section 2.6, Table S2 |
 | `03_MC903_omicnetr.R` | `results/03_MC903_*` | Section 3.5, Table 2, Figure 4, Data Sheet 3 |
 | `04_IBD_omicnetr.R` | `results/04_IBD_*` | Sections 3.2 and 3.4, Table 2, Table S3, Figure 3, Data Sheet 2 |
-| `05_figures.R` | `figures/Figure1-4.(pdf,tif)` | Figures 1–4 |
-| `04a_IBD_prepare_inputs.R` | `data/IBD_*.csv` (already included) | Section 2.6 |
+| `06_reviewer_checks.R` | `results/06_*` | Sections 2.3, 3.2 and 3.6, Figure 5, Tables S4–S5, Figure S1, Data Sheets 2 and 4 |
+| `05_figures.R` | `figures/Figure1-5.(pdf,tif)`, `figures/FigureS1.*` | Figures 1–5, Figure S1 |
+| `04a_IBD_prepare_inputs.R` | `data/IBD_*.csv` (already included) | Section 2.7 |
 
-`helpers.R` contains the permutation, subsampling-stability and pairwise-correlation
-functions. Model fitting and edge construction use only exported OmicNetR functions
-(`align_omics()`, `omic_scca()`, `scca_to_network()`, `plot_bipartite_network()`).
+`helpers.R` contains the pairwise-correlation helpers and the script versions of the
+permutation and stability procedures used by scripts 01, 03 and 04 (they give the same
+results as the exported functions). Script 06 uses the exported OmicNetR 0.2.0 checks
+(`scca_permutation_test()`, `edge_stability()`, `edge_recurrence()`, `project_scores()`,
+`match_component()`).
+
+**IBD preprocessing uses the discovery cohort (PRISM) only**: the pre-filter in 04a, the
+final genus and metabolite filters, and the minimum used for half-minimum imputation are all
+computed on PRISM samples and applied unchanged to the validation cohort.
 
 ## Data
 * nutrimouse: distributed with mixOmics (`data(nutrimouse)`).
@@ -44,5 +56,5 @@ functions. Model fitting and edge construction use only exported OmicNetR functi
 
 ## Seeds
 Fixed seeds are set inside the scripts (nutrimouse: 2, 11; MC903: 21, and exhaustive
-leave-two-out subsampling; IBD: 31, 41). A few resampled fits print a mixOmics
+leave-two-out subsampling; IBD: 31, 41; revision checks: 51, 61, 71). A few resampled fits print a mixOmics
 "did not converge" warning; these fits are retained.

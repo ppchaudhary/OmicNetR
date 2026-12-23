@@ -7,11 +7,9 @@
 omic_scca(X, Y, n_components = 2, penalty_X = 0.9, penalty_Y = 0.9)
 }
 \arguments{
-\item{X}{Normalised matrix for the first omics layer (samples x features),
-e.g. log-transformed normalised RNA-seq counts.}
+\item{X}{Normalised matrix for the first omics layer (samples x features).}
 
-\item{Y}{Normalised matrix for the second omics layer (samples x features),
-e.g. log-transformed normalised metabolite intensities.}
+\item{Y}{Normalised matrix for the second omics layer (samples x features).}
 
 \item{n_components}{Number of components.}
 
@@ -22,26 +20,34 @@ e.g. log-transformed normalised metabolite intensities.}
 \value{
 An object of class \code{"OmicNetR_sCCA"} (a named list) with:
 \itemize{
-  \item \code{canonical_correlations}: numeric vector, Pearson correlation between the X and Y latent variables (sample scores) of each component.
-  \item \code{explained_variance}: list, proportion of variance of each block explained by each component, as returned by \code{spls()}.
-  \item \code{keep}: list with the number of X and Y variables kept per component.
-  \item \code{loadings}: list with matrices \code{X} and \code{Y} (feature weights) for each component.
-  \item \code{variates}: list with matrices \code{X} and \code{Y} (sample scores) for each component.
-  \item \code{penalties}: list with \code{penalty_X} and \code{penalty_Y} used to set sparsity.
+  \item \code{canonical_correlations}: Pearson correlation between the X and Y sample scores of each component.
+  \item \code{explained_variance}: proportion of variance of each block explained by each component, from \code{spls()}.
+  \item \code{keep}: number of X and Y variables kept per component.
+  \item \code{weights}: matrices \code{X} and \code{Y} of unit-norm weight vectors, one column per component.
+  \item \code{loadings}: the same matrices as \code{weights} (kept for compatibility with version 0.1.x).
+  \item \code{variates}: matrices \code{X} and \code{Y} of sample scores (latent variables).
+  \item \code{penalties}: \code{penalty_X} and \code{penalty_Y}.
+  \item \code{data}: the X and Y matrices the model was fitted to.
+  \item \code{center}, \code{scale}: column means and standard deviations of X and Y, used by \code{project_scores()}.
 }
 }
 \description{
 Fits sparse partial least squares in canonical mode with
-  \code{mixOmics::spls(mode = "canonical")}. This is a sparse canonical
-  correlation-type method: each component maximises the covariance between a
-  sparse linear combination of the columns of \code{X} and a sparse linear
-  combination of the columns of \code{Y} (equivalently, canonical correlation
-  with the within-block covariance matrices replaced by the identity).
-  Variables are centred and scaled to unit variance inside \code{spls()}
-  (\code{scale = TRUE}). The penalties are converted to the number of variables
-  kept per component: \code{keepX = max(round(ncol(X) * (1 - penalty_X)), 1)}
-  and \code{keepY = max(round(ncol(Y) * (1 - penalty_Y)), 1)}; the same values
-  are used for every component. Requires the Bioconductor package 'mixOmics'.
+  \code{mixOmics::spls(mode = "canonical")}. Each component maximises the
+  covariance between a sparse linear combination of the columns of \code{X} and
+  a sparse linear combination of the columns of \code{Y} (a sparse canonical
+  correlation-type method in which the within-block covariance matrices are
+  replaced by the identity). Variables are centred and scaled to unit variance
+  inside \code{spls()} (\code{scale = TRUE}). The penalties are converted to the
+  number of variables kept per component:
+  \code{keepX = max(round(ncol(X) * (1 - penalty_X)), 1)} and
+  \code{keepY = max(round(ncol(Y) * (1 - penalty_Y)), 1)}; the same values are
+  used for every component. Requires the Bioconductor package 'mixOmics'.
+
+  Terminology: the unit-norm vectors used to compute the sample scores are PLS
+  \emph{weight} vectors (often written u and v). mixOmics stores them as
+  \code{$loadings}; OmicNetR returns them as \code{weights} and, for backward
+  compatibility, also as \code{loadings}.
 }
 \examples{
 if (requireNamespace("mixOmics", quietly = TRUE)) {

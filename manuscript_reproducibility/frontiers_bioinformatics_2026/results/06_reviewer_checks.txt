@@ -1,0 +1,65 @@
+OmicNetR 0.2.0
+
+(A) Scale of weight products (unit-norm weights)
+    dataset kX kY pairs inv_sqrt_kXkY median_abs_w max_abs_w edges_tau005
+ nutrimouse 30 10   300        0.0577       0.0243    0.1920           85
+      MC903 50 20  1000        0.0316       0.0143    0.1188          128
+        IBD 25 25   625        0.0400       0.0127    0.1704          102
+  nutrimouse, no sparsity: cor(u_i, cor(x_i, t_Y)) = 1.0000
+  nutrimouse, sparse fit (selected genes): cor(u_i, cor(x_i, t_Y)) = 0.9058
+
+(B) Threshold sensitivity: edges and stability at each tau
+    dataset  tau edges stable intermediate unstable recur_validation
+ nutrimouse 0.02   168     52           62       54               NA
+ nutrimouse 0.03   128     41           45       42               NA
+ nutrimouse 0.04   106     27           51       28               NA
+ nutrimouse 0.05    85     21           43       21               NA
+ nutrimouse 0.06    71     13           40       18               NA
+ nutrimouse 0.08    42      5           25       12               NA
+ nutrimouse 0.10    33      2           18       13               NA
+      MC903 0.02   424      0           67      357               NA
+      MC903 0.03   299      0           46      253               NA
+      MC903 0.04   199      0           29      170               NA
+      MC903 0.05   128      0           19      109               NA
+      MC903 0.06    72      0           11       61               NA
+      MC903 0.08    26      0            1       25               NA
+      MC903 0.10     5      0            0        5               NA
+        IBD 0.02   250    141           82       27               60
+        IBD 0.03   196     93           80       23               39
+        IBD 0.04   145     67           52       26               26
+        IBD 0.05   102     54           28       20               15
+        IBD 0.06    79     41           21       17               12
+        IBD 0.08    47     19           20        8                7
+        IBD 0.10    27      6           14        7                2
+
+(C) Permutation null (1000 permutations of Y rows): latent correlation and edge-score maxima
+    dataset latent_cor  p_value tau_weight_perm95 edges_weight_perm
+ nutrimouse      0.848 0.000999            0.3081                 0
+      MC903      0.971 0.436000            0.1950                 0
+        IBD      0.881 0.000999            0.2833                 0
+ tau_structure_perm95 edges_structure_perm
+                0.349                   82
+                0.981                    0
+                0.164                  625
+
+(D) Weight product vs structure-correlation product (all selected pairs, component 1)
+    dataset pairs spearman_abs sign_agreement range_structure same_top_n top_n
+ nutrimouse   300        0.910              1   -0.56 to 0.56         75    85
+      MC903  1000        0.921              1   -0.95 to 0.89        121   128
+        IBD   625        0.902              1   -0.59 to 0.54         92   102
+
+(E) IBD: does the network recur when refitted on the independent validation cohort?
+  validation refit: matched component 1 (|weight correlation| 0.52); selected genera shared 17/25, metabolites 14/25
+  validation network: 105 edges; discovery edges recurring (same sign, |w| >= 0.05): 15 of 102
+intermediate (0.5-0.8)         stable (>=0.8)        unstable (<0.5) 
+                "2/30"                "12/48"                 "1/24" 
+  null (validation Y rows permuted, 200 refits): median 0, 95th pct 1, max 10; p = 0.005
+  baseline: top 102 |r| PRISM pairs, pairwise replication in validation (same sign, BH FDR < 0.05): 101 of 102; shared with the network: 30
+  network edges, pairwise replication (from 04): 100 of 102
+  structure-correlation network at its permutation threshold (0.164): 625 edges; recurring in validation refit: 238
+
+(F) Component-1 scores by group
+  nutrimouse      n =  40; r(t_X, t_Y) = 0.85; group wt 20/ppar 20/DIL 0/OA 0/CD 0/UC 0/Control 0; Kruskal-Wallis p: t_X 4.3e-06, t_Y 0.00019; diet p: t_X 0.067, t_Y 0.00092
+  MC903           n =  10; r(t_X, t_Y) = 0.97; group wt 0/ppar 0/DIL 5/OA 5/CD 0/UC 0/Control 0; Kruskal-Wallis p: t_X 0.46, t_Y 0.75
+  IBD_PRISM       n = 155; r(t_X, t_Y) = 0.88; group wt 0/ppar 0/DIL 0/OA 0/CD 68/UC 53/Control 34; Kruskal-Wallis p: t_X 5.8e-12, t_Y 1.4e-10
+  IBD_Validation  n =  65; r(t_X, t_Y) = 0.82; group wt 0/ppar 0/DIL 0/OA 0/CD 20/UC 23/Control 22; Kruskal-Wallis p: t_X 0.039, t_Y 1.7e-05
